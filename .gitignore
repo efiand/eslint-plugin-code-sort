@@ -1,0 +1,11 @@
+*.tgz
+.codegraph
+.husky/_
+.opencode/
+.pnpm-store
+.serena/cache
+.serena/memories
+.serena/project.local.yml
+build
+node_modules
+tmp/

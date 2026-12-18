@@ -1,0 +1,21 @@
+{
+	"mcpServers": {
+		"codegraph": {
+			"args": ["serve", "--mcp"],
+			"command": "codegraph"
+		},
+		"serena": {
+			"args": [
+				"${workspaceFolder}${/}bin${/}serena-mcp.js",
+				"start-mcp-server",
+				"--context",
+				"ide",
+				"--project",
+				"${workspaceFolder}",
+				"--open-web-dashboard",
+				"false"
+			],
+			"command": "node"
+		}
+	}
+}

@@ -1,0 +1,2 @@
+# Только staged-файлы; Biome — формат + сортировка импортов/ключей (eslint/stylelint в этом репо не настроены).
+npx nano-staged

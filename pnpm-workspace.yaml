@@ -1,0 +1,2 @@
+minimumReleaseAgeExclude:
+  - "@mote-js/sort-core@0.2.0"

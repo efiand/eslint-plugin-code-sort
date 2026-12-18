@@ -1,0 +1,29 @@
+name: CI
+
+# Зависимость `@mote-js/sort-core` подключена как `link:` на соседний checkout
+# mote-js, поэтому на чистом раннере `pnpm install` требует его рядом
+# (см. AGENTS.md). Как только движок выйдет в registry, ссылка меняется на
+# диапазон версий — и workflow становится самодостаточным.
+# Шаги lint/docs отсутствуют намеренно: самолинт наследуется от
+# @mote-js/conventions, который ещё не опубликован (конфиги в tmp/parked-lint).
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6.1.1
+        with:
+          version: 11
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm build
+      - run: pnpm test

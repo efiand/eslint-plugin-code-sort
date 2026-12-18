@@ -1,0 +1,58 @@
+name: Publish npm
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+jobs:
+  publish:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6.1.1
+        with:
+          version: 11
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Refuse publish while a dependency points at a local path
+        run: |
+          set -euo pipefail
+          node -e "
+            const deps = { ...(require('./package.json').dependencies || {}) };
+            const local = Object.entries(deps).filter(([, spec]) => !/^[~^0-9*><=]/.test(spec));
+            for (const [name, spec] of local) console.error('non-registry dependency: ' + name + ' -> ' + spec);
+            process.exit(local.length ? 1 : 0);
+          "
+      - name: Publish when the local version is ahead of npm
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          set -euo pipefail
+          name=$(node -p "require('./package.json').name")
+          local_ver=$(node -p "require('./package.json').version")
+          remote_ver=$(npm view "${name}" version 2>/dev/null || echo 0.0.0)
+          if node -e "
+            const a = '${local_ver}'.split('.').map(Number);
+            const b = '${remote_ver}'.split('.').map(Number);
+            for (let i = 0; i < 3; i++) {
+              if ((a[i] || 0) > (b[i] || 0)) process.exit(0);
+              if ((a[i] || 0) < (b[i] || 0)) process.exit(1);
+            }
+            process.exit(1);
+          "; then
+            echo "Publishing ${name}@${local_ver} (npm had ${remote_ver})"
+            npm publish --provenance
+          else
+            echo "Skip ${name}: local ${local_ver} not greater than npm ${remote_ver}"
+          fi

@@ -1,0 +1,4 @@
+{
+	"$schema": "https://raw.githubusercontent.com/balephiva/codegraph/main/codegraph.schema.json",
+	"include": ["bin/**/*.{js,ts}", "src/**/*.{js,ts}", "tests/**/*.{js,ts}"]
+}
