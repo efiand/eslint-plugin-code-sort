@@ -8,13 +8,19 @@ and nothing else.
 
 ## Rules
 
-| Rule                        | Applies to            | Autofix | What it orders                                                                     |
-| --------------------------- | --------------------- | ------- | ---------------------------------------------------------------------------------- |
-| `script-order`              | Svelte 5 `<script>`   | no      | Declarations inside the block by the runes ladder; needs `scriptRanks`             |
-| `script-setup-order`        | Vue `<script setup>`  | no      | Script parts, alphabetical runs inside a part, "dependent declaration below"       |
-| `template-attributes-order` | Vue template elements | yes     | Attributes by group, with `class`/`id` pinned first and `:key` right after `v-for` |
+| Rule                           | Applies to            | Autofix | What it orders                                                                                                    |
+| ------------------------------ | --------------------- | ------- | ----------------------------------------------------------------------------------------------------------------- |
+| `module-order`                 | Plain TS/JS modules   | yes     | Declarations by the neutral canon: imports → types → constants → lets → executable code → functions → export tail |
+| `declaration-spacing`          | Plain TS/JS modules   | yes     | Blank lines after imports, around multiline declarations and between ladder rungs                                 |
+| `script-order`                 | Svelte 5 `<script>`   | no      | Declarations inside the block by the runes ladder; needs `scriptRanks`                                            |
+| `script-setup-order`           | Vue `<script setup>`  | no      | Script parts, alphabetical runs inside a part, "dependent declaration below"                                      |
+| `template-attributes-order`    | Vue template elements | yes     | Attributes by group, with `class`/`id` pinned first and `:key` right after `v-for`                                |
+| `button-explicit-type`         | Svelte templates      | no      | Every `<button>` declares an explicit `type`; spread attributes do not exempt it                                  |
+| `dom-ref-null`                 | Svelte scripts        | no      | `bind:this` refs are `$state(null)` typed `T                                                                      | null`, never `T | undefined` |
+| `no-irregular-whitespace-text` | Svelte templates      | no      | Irregular whitespace in template text is flagged except NBSP (U+00A0)                                             |
 
-Every rule is `layout` type: it reports position, never semantics.
+The ordering rules are `layout` type: they report position, never semantics. The
+hygiene rules are `problem` type.
 
 ## Install
 

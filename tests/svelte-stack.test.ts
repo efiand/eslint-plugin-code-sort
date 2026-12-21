@@ -30,4 +30,12 @@ describe('createSvelteEslintStack', () => {
 		expect(ids).toContain('mote/no-class-suffix-identifier');
 		expect(ids.some((id) => id.startsWith('conventions/'))).toBe(false);
 	});
+
+	it('enables the svelte hygiene rules under the code-sort namespace', () => {
+		const stack = createSvelteEslintStack({ isCI: true });
+		const ids = stack.flatMap((entry) => Object.keys(entry.rules ?? {}));
+		expect(ids).toContain('code-sort/button-explicit-type');
+		expect(ids).toContain('code-sort/dom-ref-null');
+		expect(ids).toContain('code-sort/no-irregular-whitespace-text');
+	});
 });

@@ -3,7 +3,24 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versions follow [SemVer](https://semver.org/).
 
-## [0.1.0] - Unreleased
+## [0.2.0] - Unreleased
+
+### Added
+
+- Rule `module-order`: plain TS/JS module declaration order by the neutral canon
+  (imports → types → constants → lets → executable code → functions → export tail),
+  fixable; the engine face with the `UPPER_CAMEL_EXPORT_DEF` canon injected.
+- Rule `declaration-spacing`: blank lines after imports, around multiline
+  declarations and between ladder rungs, fixable (re-hosted from
+  `@mote-js/sort-core`, which keeps exporting it as legacy).
+- Hygiene rules re-hosted under the `code-sort/*` namespace: `button-explicit-type`
+  (every `<button>` declares an explicit `type`; spread attributes no longer exempt
+  the node), `dom-ref-null` (`bind:this` refs must be `$state(null)`/`$state.raw(null)`
+  typed `T | null`, never `T | undefined`), `no-irregular-whitespace-text` (flags
+  irregular whitespace in svelte template text except NBSP, U+00A0).
+- `createSvelteEslintStack()` enables the three hygiene rules for `**/*.svelte`.
+
+## [0.1.0] - 2026-12-19
 
 ### Added
 

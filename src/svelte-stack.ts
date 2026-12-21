@@ -28,7 +28,8 @@ function resolveIsCI(value: boolean | undefined): boolean {
 /**
  * Svelte layer for the ESLint flat config. It is meant to be stacked on top of
  * `createRecommendedEslintStack()` from `@mote-js/conventions`: that stack is what
- * resolves the `mote/*`, `mote-sort/*` and `unicorn/*` rules.
+ * resolves the `mote/*` and `unicorn/*` rules, while this stack owns the `code-sort/*`
+ * namespace.
  */
 export function createSvelteEslintStack(options: SvelteStackOptions = {}): Linter.Config[] {
 	const isCI = resolveIsCI(options.isCI);
@@ -59,6 +60,9 @@ export function createSvelteEslintStack(options: SvelteStackOptions = {}): Linte
 				},
 			},
 			rules: {
+				'code-sort/button-explicit-type': 'error',
+				'code-sort/dom-ref-null': 'error',
+				'code-sort/no-irregular-whitespace-text': 'error',
 				'code-sort/script-order': ['error', { scriptRanks: 'svelte-runes' }],
 				'mote/no-class-suffix-identifier': 'error',
 				'no-restricted-syntax': [
@@ -116,6 +120,7 @@ export function createSvelteEslintStack(options: SvelteStackOptions = {}): Linte
 			files: ['**/*.svelte'],
 			rules: {
 				// NBSP is legitimate in typographic template text; the core flags it as a false positive.
+				// `code-sort/no-irregular-whitespace-text` takes over the check and keeps NBSP sanctioned.
 				'no-irregular-whitespace': 'off',
 			},
 		},
