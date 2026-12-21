@@ -3,6 +3,14 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versions follow [SemVer](https://semver.org/).
 
+## [0.3.1] - 2026-12-21
+
+### Fixed
+
+- The manifest no longer ships a `postinstall` build hook: `files` excludes
+  `bin/build.js`, so the hook crashed every consumer install with
+  `MODULE_NOT_FOUND`. `prepublishOnly` still builds before publish.
+
 ## [0.3.0] - 2026-12-21
 
 ### Added

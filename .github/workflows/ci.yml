@@ -1,11 +1,9 @@
 name: CI
 
-# Зависимость `@mote-js/sort-core` подключена как `link:` на соседний checkout
-# mote-js, поэтому на чистом раннере `pnpm install` требует его рядом
-# (см. AGENTS.md). Как только движок выйдет в registry, ссылка меняется на
-# диапазон версий — и workflow становится самодостаточным.
-# Шаги lint/docs отсутствуют намеренно: самолинт наследуется от
-# @mote-js/conventions, который ещё не опубликован (конфиги в tmp/parked-lint).
+# `@mote-js/sort-core` тянется из registry (диапазон версий в `dependencies`), поэтому
+# workflow самодостаточен: на чистом раннере `pnpm install` не требует соседнего checkout.
+# Шаг lint идёт после build: `eslint.config.js` подключает плагин из собранного
+# `./build/index.js`. Шага docs нет — доков в репе сортировщика нет.
 on:
   push:
     branches: [main]
@@ -26,4 +24,5 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm build
+      - run: pnpm lint
       - run: pnpm test

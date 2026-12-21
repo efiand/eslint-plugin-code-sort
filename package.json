@@ -79,12 +79,11 @@
 		"build": "node ./bin/build.js",
 		"lint": "biome check . && eslint .",
 		"lint:fix": "biome check --write . && eslint . --fix",
-		"postinstall": "pnpm build",
 		"prepare": "husky",
 		"prepublishOnly": "pnpm build",
 		"test": "vitest run",
 		"typecheck": "tsc --noEmit -p tsconfig.json"
 	},
 	"type": "module",
-	"version": "0.3.0"
+	"version": "0.3.1"
 }
