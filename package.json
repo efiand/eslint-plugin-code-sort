@@ -65,6 +65,10 @@
 	"publishConfig": {
 		"access": "public"
 	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/efiand/eslint-plugin-code-sort"
+	},
 	"scripts": {
 		"build": "node ./bin/build.js",
 		"lint": "biome check .",
