@@ -6,7 +6,13 @@ import type { TSESTree } from '@typescript-eslint/utils';
 
 const COMPOSABLE_LABEL = 'composables (route → stores → others → local)';
 
+const COMPOSABLE_PATTERN = /^use[A-Z]/u;
+
 const COMPOSABLE_ROUTE = new Set(['useRoute', 'useRouter']);
+
+const EXPOSE_NAMES = new Set(['defineExpose']);
+
+const HOOK_PATTERN = /^on[A-Z]/u;
 
 // javascript.md § "Order inside .ts modules" plus the ref/reactive singleton from vue.md § Composable.
 const LABELS_TS_MODULE = {
@@ -89,61 +95,24 @@ const REACTIVE_SUBS: Record<string, number> = {
 // Within a part, alphabetical; hooks follow the Vue execution order, watch/defineExpose carry no order.
 const SKIP_HOOKS_WATCH = new Set([9, 10, 11]);
 
-const WATCH_CALLEES = new Set(['watch', 'watchEffect', 'watchPostEffect', 'watchSyncEffect']);
-
-const COMPOSABLE_PATTERN = /^use[A-Z]/u;
-
-const HOOK_PATTERN = /^on[A-Z]/u;
-
-const EXPOSE_NAMES = new Set(['defineExpose']);
-
 const STORE_CALLEES = new Set(['defineStore']);
 
-function isNodeType<Type extends string>(
-	node: TSESTree.Node,
-	type: Type,
-): node is Extract<TSESTree.Node, { type: Type }> {
-	return (node.type as string) === type;
-}
+const WATCH_CALLEES = new Set(['watch', 'watchEffect', 'watchPostEffect', 'watchSyncEffect']);
 
-function getCalleeName(node: TSESTree.CallExpression): string {
-	return isNodeType(node.callee, 'Identifier') ? node.callee.name : '';
-}
-
-function getArrowBody(node: null | TSESTree.Node | undefined): null | TSESTree.Statement[] {
-	if (node === null || node === undefined) {
-		return null;
-	}
-	if (!isNodeType(node, 'ArrowFunctionExpression')) {
-		return null;
-	}
-	if (!isNodeType(node.body, 'BlockStatement')) {
-		return null;
-	}
-	return node.body.body;
-}
-
-function isDefineStoreScopeDeclarator(declarator: TSESTree.VariableDeclarator): boolean {
-	const { init } = declarator;
-	if (init === null || !isNodeType(init, 'CallExpression')) {
-		return false;
-	}
-	return getCalleeName(init) === 'defineStore';
-}
-
-function pushDefineStoreScopeBody(declarator: TSESTree.VariableDeclarator, bodies: TSESTree.Node[][]): void {
-	const { init } = declarator;
-	if (init === null || !isNodeType(init, 'CallExpression')) {
+function appendScopeBodyFromStatement(stmt: TSESTree.Node, bodies: TSESTree.Node[][]): void {
+	const declaration = isNodeType(stmt, 'ExportNamedDeclaration') ? stmt.declaration : stmt;
+	if (declaration === null || !isNodeType(declaration, 'VariableDeclaration')) {
 		return;
 	}
-	const [, setupBody] = init.arguments;
-	if (setupBody === undefined) {
+	const [declarator] = declaration.declarations;
+	if (!isNodeType(declarator.id, 'Identifier')) {
 		return;
 	}
-	const body = getArrowBody(setupBody);
-	if (body) {
-		bodies.push(body);
+	if (isDefineStoreScopeDeclarator(declarator)) {
+		pushDefineStoreScopeBody(declarator, bodies);
+		return;
 	}
+	appendUseComposableScopeBody(declarator, bodies);
 }
 
 function appendUseComposableScopeBody(declarator: TSESTree.VariableDeclarator, bodies: TSESTree.Node[][]): void {
@@ -160,28 +129,21 @@ function appendUseComposableScopeBody(declarator: TSESTree.VariableDeclarator, b
 	}
 }
 
-function appendScopeBodyFromStatement(stmt: TSESTree.Node, bodies: TSESTree.Node[][]): void {
-	const declaration = isNodeType(stmt, 'ExportNamedDeclaration') ? stmt.declaration : stmt;
-	if (declaration === null || !isNodeType(declaration, 'VariableDeclaration')) {
-		return;
+function getArrowBody(node: null | TSESTree.Node | undefined): null | TSESTree.Statement[] {
+	if (node === null || node === undefined) {
+		return null;
 	}
-	const [declarator] = declaration.declarations;
-	if (!declarator || !isNodeType(declarator.id, 'Identifier')) {
-		return;
+	if (!isNodeType(node, 'ArrowFunctionExpression')) {
+		return null;
 	}
-	if (isDefineStoreScopeDeclarator(declarator)) {
-		pushDefineStoreScopeBody(declarator, bodies);
-		return;
+	if (!isNodeType(node.body, 'BlockStatement')) {
+		return null;
 	}
-	appendUseComposableScopeBody(declarator, bodies);
+	return node.body.body;
 }
 
-function getScopeBodies(statements: readonly TSESTree.Node[]): TSESTree.Node[][] {
-	const bodies: TSESTree.Node[][] = [];
-	for (const stmt of statements) {
-		appendScopeBodyFromStatement(stmt, bodies);
-	}
-	return bodies;
+function getCalleeName(node: TSESTree.CallExpression): string {
+	return isNodeType(node.callee, 'Identifier') ? node.callee.name : '';
 }
 
 function getComposableSub(name: string, importSource: string | undefined): null | number {
@@ -210,6 +172,29 @@ function getComposableSub(name: string, importSource: string | undefined): null 
 	return 2;
 }
 
+function getScopeBodies(statements: readonly TSESTree.Node[]): TSESTree.Node[][] {
+	const bodies: TSESTree.Node[][] = [];
+	for (const stmt of statements) {
+		appendScopeBodyFromStatement(stmt, bodies);
+	}
+	return bodies;
+}
+
+function isDefineStoreScopeDeclarator(declarator: TSESTree.VariableDeclarator): boolean {
+	const { init } = declarator;
+	if (init === null || !isNodeType(init, 'CallExpression')) {
+		return false;
+	}
+	return getCalleeName(init) === 'defineStore';
+}
+
+function isNodeType<Type extends string>(
+	node: TSESTree.Node,
+	type: Type,
+): node is Extract<TSESTree.Node, { type: Type }> {
+	return (node.type as string) === type;
+}
+
 // use*()/defineStore bodies and <script setup>: the vue.md canon (11 parts).
 const TS_SCOPE_DEF: ScriptOrderModeDef = {
 	alphabetSkipRanks: SKIP_HOOKS_WATCH,
@@ -227,12 +212,14 @@ const TS_SCOPE_DEF: ScriptOrderModeDef = {
 	watchCallees: WATCH_CALLEES,
 };
 
+const VUE_DEF: ScriptOrderModeDef = { ...TS_SCOPE_DEF, id: 'vue' };
+
 // .ts module: the javascript.md canon, with use*()/defineStore bodies under the vue.md canon.
 const TS_MODULE_DEF: ScriptOrderModeDef = {
 	alphabetSkipRanks: NO_SKIP,
 	// Cast through unknown: the two checkouts install different @typescript-eslint/types,
 	// so structural compatibility of TSESTree nodes across installs is not provable.
-	collectScopeBodies: getScopeBodies as unknown as ScriptOrderModeDef['collectScopeBodies'],
+	collectScopeBodies: getScopeBodies,
 	composablePattern: COMPOSABLE_PATTERN,
 	composableSub: getComposableSub,
 	exposeNames: EXPOSE_NAMES,
@@ -248,6 +235,19 @@ const TS_MODULE_DEF: ScriptOrderModeDef = {
 	watchCallees: WATCH_CALLEES,
 };
 
-const VUE_DEF: ScriptOrderModeDef = { ...TS_SCOPE_DEF, id: 'vue' };
+function pushDefineStoreScopeBody(declarator: TSESTree.VariableDeclarator, bodies: TSESTree.Node[][]): void {
+	const { init } = declarator;
+	if (init === null || !isNodeType(init, 'CallExpression')) {
+		return;
+	}
+	const [, setupBody] = init.arguments;
+	if (setupBody === undefined) {
+		return;
+	}
+	const body = getArrowBody(setupBody);
+	if (body) {
+		bodies.push(body);
+	}
+}
 
 export { TS_MODULE_DEF, TS_SCOPE_DEF, VUE_DEF };

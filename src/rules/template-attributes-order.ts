@@ -1,3 +1,5 @@
+import { createMoteAttributesListener } from '../mote/mote-template-order.js';
+
 import type { Rule, SourceCode } from 'eslint';
 import type { AST } from 'vue-eslint-parser';
 
@@ -53,6 +55,7 @@ const LEADING_STYLE_BIND = 3;
 
 const TEMPLATE_ATTR_MESSAGES = {
 	expectedOrder: 'Attribute «{{current}}» should come before «{{previous}}» (vue.md § attribute order).',
+	moteExpectedOrder: 'Attribute «{{current}}» should come before «{{previous}}» (mote-js template attribute order).',
 };
 
 /**
@@ -371,7 +374,8 @@ function vueSourceText(sourceCode: SourceCode, node: AST.VExpressionContainer | 
 const templateAttributesOrderRule: Rule.RuleModule = {
 	create(context) {
 		if (!/\.vue$/u.test(context.filename)) {
-			return {};
+			// mote-js templates arrive through the mote parser; the group ladder is its own.
+			return /\.html$/u.test(context.filename) ? createMoteAttributesListener(context) : {};
 		}
 
 		const { sourceCode } = context;
@@ -440,7 +444,7 @@ const templateAttributesOrderRule: Rule.RuleModule = {
 										}
 										return attributes.indexOf(left) - attributes.indexOf(right);
 									});
-									const [firstAttr, ..._middleAttrs] = attributes;
+									const firstAttr = attributes[0];
 									const lastAttr = attributes.at(-1);
 									if (!firstAttr || !lastAttr) {
 										return null;
@@ -477,7 +481,8 @@ const templateAttributesOrderRule: Rule.RuleModule = {
 	},
 	meta: {
 		docs: {
-			description: 'Template attribute order (vue/attributes-order plus class/id/tag and :key right after v-for)',
+			description:
+				'Template attribute order (Vue: vue/attributes-order plus class/id/tag and :key right after v-for; mote-js: class → valued → boolean → data-* → m-* → events)',
 		},
 		fixable: 'code',
 		messages: TEMPLATE_ATTR_MESSAGES,

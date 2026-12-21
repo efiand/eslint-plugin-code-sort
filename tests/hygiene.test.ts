@@ -9,9 +9,10 @@ import { noIrregularWhitespaceTextRule } from '../src/rules/hygiene/no-irregular
 
 import type { Rule } from 'eslint';
 
+const IDEOGRAPHIC_SPACE = '\u3000';
+
 /** NBSP (U+00A0) is the sanctioned Russian typography literal and must stay quiet. */
 const NBSP = '\u00A0';
-const IDEOGRAPHIC_SPACE = '\u3000';
 
 const linter = new Linter();
 

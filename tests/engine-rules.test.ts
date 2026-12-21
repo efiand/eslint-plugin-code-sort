@@ -17,7 +17,7 @@ const ruleTester = new RuleTester({
 
 describe('engine rules', () => {
 	it('declaration-spacing — blank line after import is inserted', () => {
-		ruleTester.run('declaration-spacing', declarationSpacingRule as never, {
+		ruleTester.run('declaration-spacing', declarationSpacingRule, {
 			invalid: [
 				{
 					code: "import x from 'x';\nconst VALUE = 1;",
@@ -36,7 +36,7 @@ describe('engine rules', () => {
 	});
 
 	it('declaration-spacing — export tail stays dense', () => {
-		ruleTester.run('declaration-spacing', declarationSpacingRule as never, {
+		ruleTester.run('declaration-spacing', declarationSpacingRule, {
 			invalid: [
 				{
 					code: "export {\n  a,\n} from './a.js';\nconst VALUE = 1;",
@@ -55,7 +55,7 @@ describe('engine rules', () => {
 	});
 
 	it('declaration-spacing — --fix inserts a blank line and drops it under JSDoc', () => {
-		ruleTester.run('declaration-spacing', declarationSpacingRule as never, {
+		ruleTester.run('declaration-spacing', declarationSpacingRule, {
 			invalid: [
 				{
 					code: 'const A = {\n  x: 1,\n};\nconst B = 2;',
@@ -75,7 +75,7 @@ describe('engine rules', () => {
 	});
 
 	it('module-order — --fix permutes the whole ladder, import stays in place', () => {
-		ruleTester.run('module-order', moduleOrderRule as never, {
+		ruleTester.run('module-order', moduleOrderRule, {
 			invalid: [
 				{
 					code: "import x from 'x';\n\nexport const VALUE = 1;\n\nexport type Value = number;",
@@ -89,7 +89,7 @@ describe('engine rules', () => {
 	});
 
 	it('module-order — --fix keeps the barrier: classes never cross each other', () => {
-		ruleTester.run('module-order', moduleOrderRule as never, {
+		ruleTester.run('module-order', moduleOrderRule, {
 			invalid: [
 				{
 					// The engine does not know what a `class` reads, so declarations are never moved across it.
@@ -104,7 +104,7 @@ describe('engine rules', () => {
 	});
 
 	it('module-order — --fix stays silent when the ladder cannot satisfy a dependency', () => {
-		ruleTester.run('module-order', moduleOrderRule as never, {
+		ruleTester.run('module-order', moduleOrderRule, {
 			invalid: [
 				{
 					// An immediately evaluated read: rank permutation cannot resolve the conflict, the body stays with a human.
@@ -130,7 +130,7 @@ describe('engine rules', () => {
 	});
 
 	it('module-order — --fix keeps the file header on top', () => {
-		ruleTester.run('module-order', moduleOrderRule as never, {
+		ruleTester.run('module-order', moduleOrderRule, {
 			invalid: [
 				{
 					// A comment above the first statement reads as the module header: the declaration moves away, it stays.
@@ -145,7 +145,7 @@ describe('engine rules', () => {
 	});
 
 	it('module-order — function after types', () => {
-		ruleTester.run('module-order', moduleOrderRule as never, {
+		ruleTester.run('module-order', moduleOrderRule, {
 			invalid: [
 				{
 					code: 'function foo() {}\n\ntype Foo = { x: number };',
@@ -182,7 +182,7 @@ describe('engine rules', () => {
 	});
 
 	it('module-order — export function rises like a plain function', () => {
-		ruleTester.run('module-order', moduleOrderRule as never, {
+		ruleTester.run('module-order', moduleOrderRule, {
 			invalid: [
 				{
 					// The function body reads later than the statement itself is evaluated: one ladder remains — it lifts the const above the function.

@@ -39,7 +39,7 @@ const noIrregularWhitespaceTextRule: Rule.RuleModule = {
 				}
 				IRREGULAR_WHITESPACE_PATTERN.lastIndex = 0;
 				for (const match of text.matchAll(IRREGULAR_WHITESPACE_PATTERN)) {
-					const offset = match.index ?? 0;
+					const offset = match.index;
 					const codePoint = text.codePointAt(offset) ?? 0;
 					context.report({
 						data: { code: codePoint.toString(16).toUpperCase().padStart(4, '0') },

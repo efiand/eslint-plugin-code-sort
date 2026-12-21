@@ -8,7 +8,10 @@ framework sorting rules for ESLint and owns every piece of framework knowledge
 in the lint stack.
 
 - `src/plugin.ts` — plugin surface: rule ids are listed key by key.
-- `src/rules/` — Svelte script order, Vue template attribute order.
+- `src/rules/` — Svelte/mote-js script order, Vue and mote-js template attribute order.
+- `src/mote/` — mote-js template parser (`mote-parser.ts`), attribute groups
+  (`mote-template-order.ts`), the `mote-component` mode (`mote-modes.ts`) and the
+  `./mote` preset stack (`mote-stack.ts`).
 - `src/vue/` — Vue tables (`vue-modes.ts`) and the `<script setup>` rule built on
   the engine factory (`vue-plugin.ts`).
 - `src/svelte-stack.ts` — `eslint-plugin-code-sort/svelte` preset, a separate

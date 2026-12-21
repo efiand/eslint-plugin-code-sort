@@ -1,8 +1,9 @@
 {
 	"dependencies": {
-		"@mote-js/sort-core": "0.2.0"
+		"@mote-js/sort-core": "0.2.0",
+		"htmlparser2": "12.0.0"
 	},
-	"description": "ESLint plugin with sorting and hygiene rules: plain TS module order, Svelte/Vue script order, template attribute ordering and svelte hygiene, built on @mote-js/sort-core.",
+	"description": "ESLint plugin with sorting and hygiene rules: plain TS module order, framework script order (Svelte, Vue, mote-js), Vue/mote-js template attribute ordering and svelte hygiene, built on @mote-js/sort-core.",
 	"devDependencies": {
 		"@biomejs/biome": "2.6.10",
 		"@types/estree": "1.0.10",
@@ -27,6 +28,10 @@
 		".": {
 			"default": "./build/index.js",
 			"types": "./build/index.d.ts"
+		},
+		"./mote": {
+			"default": "./build/mote-stack.js",
+			"types": "./build/mote-stack.d.ts"
 		},
 		"./package.json": "./package.json",
 		"./svelte": {
@@ -72,13 +77,14 @@
 	},
 	"scripts": {
 		"build": "node ./bin/build.js",
-		"lint": "biome check .",
-		"lint:fix": "biome check --write .",
+		"lint": "biome check . && eslint .",
+		"lint:fix": "biome check --write . && eslint . --fix",
+		"postinstall": "pnpm build",
 		"prepare": "husky",
 		"prepublishOnly": "pnpm build",
 		"test": "vitest run",
 		"typecheck": "tsc --noEmit -p tsconfig.json"
 	},
 	"type": "module",
-	"version": "0.2.0"
+	"version": "0.3.0"
 }

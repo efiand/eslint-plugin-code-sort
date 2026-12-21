@@ -1,7 +1,13 @@
 import type { Rule } from 'eslint';
 import type { Node } from 'estree';
 
-type WalkableNode = Record<string, unknown> & { type?: string };
+type CallExpressionLike = {
+	arguments?: WalkableNode[];
+	callee?: { name?: string; object?: IdentifierLike; property?: IdentifierLike; type?: string };
+	type?: string;
+};
+
+type IdentifierLike = { name?: string; type?: string };
 
 type SvelteDirectiveThisLike = {
 	/** `bind:this={buttonElement}` arrives as a directive; the referenced identifier stays in `expression`. */
@@ -17,97 +23,9 @@ type VariableDeclaratorLike = {
 	type?: string;
 };
 
-type IdentifierLike = { name?: string; type?: string };
-
-type CallExpressionLike = {
-	arguments?: WalkableNode[];
-	callee?: { name?: string; object?: IdentifierLike; property?: IdentifierLike; type?: string };
-	type?: string;
-};
+type WalkableNode = Record<string, unknown> & { type?: string };
 
 const SKIP_KEYS = new Set(['loc', 'parent', 'range', 'tokens']);
-
-function walkAst(node: unknown, visit: (candidate: WalkableNode) => void): void {
-	if (Array.isArray(node)) {
-		for (const item of node) {
-			walkAst(item, visit);
-		}
-		return;
-	}
-	if (node === null || typeof node !== 'object') {
-		return;
-	}
-	const candidate = node as WalkableNode;
-	visit(candidate);
-	for (const [key, value] of Object.entries(candidate)) {
-		if (SKIP_KEYS.has(key)) {
-			continue;
-		}
-		walkAst(value, visit);
-	}
-}
-
-/** The `bind:this={x}` targets collected from the whole document (template + script). */
-function collectBindThisTargets(root: WalkableNode): Set<string> {
-	const targets = new Set<string>();
-	walkAst(root, (node) => {
-		if (node.type !== 'SvelteDirective') {
-			return;
-		}
-		const directive = node as unknown as SvelteDirectiveThisLike;
-		if (directive.key?.name?.name !== 'this') {
-			return;
-		}
-		const expression = directive.expression;
-		if (expression?.type === 'Identifier' && expression.name) {
-			targets.add(expression.name);
-		}
-	});
-	return targets;
-}
-
-/** Declarators whose identifier is one of the `bind:this` targets. */
-function collectRefDeclarators(root: WalkableNode, targets: Set<string>): Array<VariableDeclaratorLike> {
-	const declarators: Array<VariableDeclaratorLike> = [];
-	walkAst(root, (node) => {
-		if (node.type !== 'VariableDeclarator') {
-			return;
-		}
-		const declarator = node as unknown as VariableDeclaratorLike;
-		if (declarator.id?.name && targets.has(declarator.id.name)) {
-			declarators.push(declarator);
-		}
-	});
-	return declarators;
-}
-
-function isNullStateInit(init: WalkableNode | undefined): boolean {
-	const call = init as unknown as CallExpressionLike | undefined;
-	if (call?.type !== 'CallExpression') {
-		return false;
-	}
-	const callee = call.callee;
-	const isRawCall =
-		callee?.type === 'MemberExpression' &&
-		callee.object?.type === 'Identifier' &&
-		callee.object.name === '$state' &&
-		callee.property?.type === 'Identifier' &&
-		callee.property.name === 'raw';
-	const isStateCall = callee?.type === 'Identifier' && callee.name === '$state';
-	if (!isRawCall && !isStateCall) {
-		return false;
-	}
-	const firstArg = call.arguments?.[0];
-	return firstArg?.type === 'Literal' && firstArg.value === null;
-}
-
-function collectTypeKeywords(annotation: WalkableNode | undefined, keywords: Set<string>): void {
-	walkAst(annotation, (node) => {
-		if (node.type === 'TSNullKeyword' || node.type === 'TSUndefinedKeyword') {
-			keywords.add(node.type);
-		}
-	});
-}
 
 const domRefNullRule: Rule.RuleModule = {
 	create(context) {
@@ -145,5 +63,87 @@ const domRefNullRule: Rule.RuleModule = {
 		type: 'problem',
 	},
 };
+
+/** The `bind:this={x}` targets collected from the whole document (template + script). */
+function collectBindThisTargets(root: WalkableNode): Set<string> {
+	const targets = new Set<string>();
+	walkAst(root, (node) => {
+		if (node.type !== 'SvelteDirective') {
+			return;
+		}
+		const directive = node as unknown as SvelteDirectiveThisLike;
+		if (directive.key?.name?.name !== 'this') {
+			return;
+		}
+		const expression = directive.expression;
+		if (expression?.type === 'Identifier' && expression.name) {
+			targets.add(expression.name);
+		}
+	});
+	return targets;
+}
+
+/** Declarators whose identifier is one of the `bind:this` targets. */
+function collectRefDeclarators(root: WalkableNode, targets: Set<string>): Array<VariableDeclaratorLike> {
+	const declarators: Array<VariableDeclaratorLike> = [];
+	walkAst(root, (node) => {
+		if (node.type !== 'VariableDeclarator') {
+			return;
+		}
+		const declarator = node as unknown as VariableDeclaratorLike;
+		if (declarator.id?.name && targets.has(declarator.id.name)) {
+			declarators.push(declarator);
+		}
+	});
+	return declarators;
+}
+
+function collectTypeKeywords(annotation: WalkableNode | undefined, keywords: Set<string>): void {
+	walkAst(annotation, (node) => {
+		if (node.type === 'TSNullKeyword' || node.type === 'TSUndefinedKeyword') {
+			keywords.add(node.type);
+		}
+	});
+}
+
+function isNullStateInit(init: WalkableNode | undefined): boolean {
+	const call = init as unknown as CallExpressionLike | undefined;
+	if (call?.type !== 'CallExpression') {
+		return false;
+	}
+	const callee = call.callee;
+	const isRawCall =
+		callee?.type === 'MemberExpression' &&
+		callee.object?.type === 'Identifier' &&
+		callee.object.name === '$state' &&
+		callee.property?.type === 'Identifier' &&
+		callee.property.name === 'raw';
+	const isStateCall = callee?.type === 'Identifier' && callee.name === '$state';
+	if (!isRawCall && !isStateCall) {
+		return false;
+	}
+	const firstArg = call.arguments?.[0];
+	return firstArg?.type === 'Literal' && firstArg.value === null;
+}
+
+function walkAst(node: unknown, visit: (candidate: WalkableNode) => void): void {
+	if (Array.isArray(node)) {
+		for (const item of node) {
+			walkAst(item, visit);
+		}
+		return;
+	}
+	if (node === null || typeof node !== 'object') {
+		return;
+	}
+	const candidate = node as WalkableNode;
+	visit(candidate);
+	for (const [key, value] of Object.entries(candidate)) {
+		if (SKIP_KEYS.has(key)) {
+			continue;
+		}
+		walkAst(value, visit);
+	}
+}
 
 export { domRefNullRule };

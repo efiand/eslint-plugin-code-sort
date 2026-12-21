@@ -1,23 +1,28 @@
 # eslint-plugin-code-sort
 
-Sorting rules for framework code blocks, built on the framework-neutral
-`@mote-js/sort-core` engine. All framework knowledge — the Svelte runes ladder,
-the Vue `<script setup>` tables, template attribute groups — lives in this
-package, so the `@mote-js/*` tooling keeps describing one framework (mote-js)
-and nothing else.
+Sorting rules for plain TS/JS modules and framework code blocks, built on the
+framework-neutral `@mote-js/sort-core` engine. The engine ships the neutral canon
+(`module-order`, `declaration-spacing`) that orders any script module; this
+package publishes it and adds framework knowledge on top — the Svelte runes
+ladder, the Vue `<script setup>` tables and template attribute groups — so the
+`@mote-js/*` tooling keeps describing one framework (mote-js) and nothing else.
+The design stays framework-agnostic: a framework joins as a script-order mode or
+an attribute preset — mote-js joined as both: template attribute ordering
+(`class` → valued → boolean → `data-*` → `m-*` → events) and the reactive rung
+of component scripts.
 
 ## Rules
 
-| Rule                           | Applies to            | Autofix | What it orders                                                                                                    |
-| ------------------------------ | --------------------- | ------- | ----------------------------------------------------------------------------------------------------------------- |
-| `module-order`                 | Plain TS/JS modules   | yes     | Declarations by the neutral canon: imports → types → constants → lets → executable code → functions → export tail |
-| `declaration-spacing`          | Plain TS/JS modules   | yes     | Blank lines after imports, around multiline declarations and between ladder rungs                                 |
-| `script-order`                 | Svelte 5 `<script>`   | no      | Declarations inside the block by the runes ladder; needs `scriptRanks`                                            |
-| `script-setup-order`           | Vue `<script setup>`  | no      | Script parts, alphabetical runs inside a part, "dependent declaration below"                                      |
-| `template-attributes-order`    | Vue template elements | yes     | Attributes by group, with `class`/`id` pinned first and `:key` right after `v-for`                                |
-| `button-explicit-type`         | Svelte templates      | no      | Every `<button>` declares an explicit `type`; spread attributes do not exempt it                                  |
-| `dom-ref-null`                 | Svelte scripts        | no      | `bind:this` refs are `$state(null)` typed `T                                                                      | null`, never `T | undefined` |
-| `no-irregular-whitespace-text` | Svelte templates      | no      | Irregular whitespace in template text is flagged except NBSP (U+00A0)                                             |
+| Rule                           | Applies to                                     | Autofix | What it orders                                                                                                                                           |
+| ------------------------------ | ---------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `module-order`                 | Plain TS/JS modules                            | yes     | Declarations by the neutral canon: imports → types → constants → lets → executable code → functions → export tail                                        |
+| `declaration-spacing`          | Plain TS/JS modules                            | yes     | Blank lines after imports, around multiline declarations and between ladder rungs                                                                        |
+| `script-order`                 | Svelte 5 `<script>`, mote-js component scripts | no      | Declarations inside the block by the runes ladder or the mote reactive rung; needs `scriptRanks`                                                         |
+| `script-setup-order`           | Vue `<script setup>`                           | no      | Script parts, alphabetical runs inside a part, "dependent declaration below"                                                                             |
+| `template-attributes-order`    | Vue and mote-js template elements              | yes     | Vue: attributes by group, with `class`/`id` pinned first and `:key` right after `v-for`; mote-js: `class` → valued → boolean → `data-*` → `m-*` → events |
+| `button-explicit-type`         | Svelte templates                               | no      | Every `<button>` declares an explicit `type`; spread attributes do not exempt it                                                                         |
+| `dom-ref-null`                 | Svelte scripts                                 | no      | `bind:this` refs are `$state(null)` typed `T                                                                                                             | null`, never `T | undefined` |
+| `no-irregular-whitespace-text` | Svelte templates                               | no      | Irregular whitespace in template text is flagged except NBSP (U+00A0)                                                                                    |
 
 The ordering rules are `layout` type: they report position, never semantics. The
 hygiene rules are `problem` type.
@@ -65,6 +70,23 @@ export default [...createSvelteEslintStack()];
 
 `eslint-plugin-svelte` and `svelte` are optional peers, required only when this
 subpath is imported.
+
+## mote-js preset
+
+`eslint-plugin-code-sort/mote` exports `createMoteEslintStack()`: the layer for
+a mote-js host — the bundled template parser for `src/**/*.html`, the mote
+attribute order, and `code-sort/script-order` with the `mote-component` ladder
+(`src/**/*.client.ts`). The ladder beyond the reactive rung stays the neutral
+canon's job: `module-order` from the `@mote-js` stack keeps ordering everything
+the mote mode does not rank, so the two branches complement each other.
+
+```js
+import { createMoteEslintStack } from 'eslint-plugin-code-sort/mote';
+
+export default [...createMoteEslintStack()];
+```
+
+Both globs are overridable through the `templateFiles` and `scriptFiles` options.
 
 ## Development
 

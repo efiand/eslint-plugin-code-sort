@@ -1,5 +1,12 @@
-import { checkScope, collectImportSources, ORDER_MESSAGES, SORT_RULE_PROPERTIES } from '@mote-js/sort-core';
+import {
+	checkProgram,
+	checkScope,
+	collectImportSources,
+	ORDER_MESSAGES,
+	SORT_RULE_PROPERTIES,
+} from '@mote-js/sort-core';
 
+import { MOTE_COMPONENT_DEF } from '../mote/mote-modes.js';
 import { VUE_DEF } from '../vue/vue-modes.js';
 
 import type { SortRuleOptions } from '@mote-js/sort-core';
@@ -43,6 +50,19 @@ function rungIndex(node: Node): number {
 const svelteScriptOrderRule: Rule.RuleModule = {
 	create(context) {
 		const options = (context.options[0] ?? {}) as SvelteScriptOrderOptions;
+		if (options.scriptRanks === 'mote-component') {
+			return {
+				Program(node) {
+					const program = node as unknown as TSESTree.Program;
+					// Cast through unknown: the two checkouts install different @typescript-eslint/types
+					// versions, so structural compatibility of TSESTree nodes across installs is not provable.
+					checkProgram(program, context, MOTE_COMPONENT_DEF, {
+						...options,
+						isSpacingRuleEnabled: false,
+					});
+				},
+			};
+		}
 		return {
 			SvelteScriptElement(node: Node & SvelteScriptElement) {
 				const statements = node.body;
@@ -55,10 +75,10 @@ const svelteScriptOrderRule: Rule.RuleModule = {
 					return;
 				}
 				const body = statements as unknown as TSESTree.Node[];
-				const imports = collectImportSources(body as unknown as never);
+				const imports = collectImportSources(body);
 				// Cast through unknown: the two checkouts install different @typescript-eslint/types
 				// versions, so structural compatibility of TSESTree nodes across installs is not provable.
-				checkScope(body as unknown as never, context, imports as unknown as never, VUE_DEF, {
+				checkScope(body, context, imports, VUE_DEF, {
 					...options,
 					isSpacingRuleEnabled: false,
 				});
@@ -81,7 +101,7 @@ const svelteScriptOrderRule: Rule.RuleModule = {
 	},
 	meta: {
 		docs: {
-			description: 'Svelte 5 script block declaration order (runes ladder).',
+			description: 'Script declaration order: the Svelte 5 runes ladder or the mote-js component reactive rung.',
 		},
 		// The engine reports by messageId, so its table has to be declared here as well.
 		messages: {
@@ -93,7 +113,7 @@ const svelteScriptOrderRule: Rule.RuleModule = {
 				additionalProperties: false,
 				properties: {
 					...SORT_RULE_PROPERTIES,
-					scriptRanks: { enum: ['svelte-runes'], type: 'string' },
+					scriptRanks: { enum: ['mote-component', 'svelte-runes'], type: 'string' },
 				},
 				type: 'object',
 			},

@@ -3,7 +3,20 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versions follow [SemVer](https://semver.org/).
 
-## [0.2.0] - Unreleased
+## [0.3.0] - 2026-12-21
+
+### Added
+
+- Rule `template-attributes-order` extended to mote-js `.html` templates through
+  the bundled mote parser: `class` → valued → boolean → `data-*` → `m-*` →
+  events, alphabetical within a group, autofixable.
+- Rule `script-order` gains the `scriptRanks: 'mote-component'` ladder: the
+  reactive rung (signal → computed → effect) of mote-js component scripts; the
+  rest of the ladder stays the neutral canon's job.
+- Subpath `eslint-plugin-code-sort/mote` with `createMoteEslintStack()`: template
+  parser block, mote attribute order and the reactive rung for a mote-js host.
+
+## [0.2.0] - 2026-12-21
 
 ### Added
 
@@ -19,6 +32,14 @@ versions follow [SemVer](https://semver.org/).
   typed `T | null`, never `T | undefined`), `no-irregular-whitespace-text` (flags
   irregular whitespace in svelte template text except NBSP, U+00A0).
 - `createSvelteEslintStack()` enables the three hygiene rules for `**/*.svelte`.
+- Rule `template-attributes-order` extended to mote-js `.html` templates through
+  the bundled mote parser: `class` → valued → boolean → `data-*` → `m-*` →
+  events, alphabetical within a group, autofixable.
+- Rule `script-order` gains the `scriptRanks: 'mote-component'` ladder: the
+  reactive rung (signal → computed → effect) of mote-js component scripts; the
+  rest of the ladder stays the neutral canon's job.
+- Subpath `eslint-plugin-code-sort/mote` with `createMoteEslintStack()`: template
+  parser block, mote attribute order and the reactive rung for a mote-js host.
 
 ## [0.1.0] - 2026-12-19
 

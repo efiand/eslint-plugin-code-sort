@@ -8,7 +8,7 @@ import type { Rule } from 'eslint';
 
 function parseScriptSetupOptions(context: ScriptOrderRuleContext): SortRuleOptions {
 	const [ruleOptions] = context.options as readonly unknown[];
-	return typeof ruleOptions === 'object' && ruleOptions !== null ? (ruleOptions as SortRuleOptions) : {};
+	return typeof ruleOptions === 'object' && ruleOptions !== null ? ruleOptions : {};
 }
 
 // Detecting <script setup> is framework knowledge, so this rule lives in the
@@ -19,9 +19,6 @@ const scriptSetupOrderRule: Rule.RuleModule = {
 		return {
 			Program(node) {
 				const program = node as unknown as TSESTree.Program;
-				if (program.parent) {
-					return;
-				}
 				if (/\.(?:mjs|c?ts)$/u.test(context.filename)) {
 					return;
 				}
@@ -30,7 +27,7 @@ const scriptSetupOrderRule: Rule.RuleModule = {
 				}
 				// Cast through unknown: the two checkouts install different @typescript-eslint/types
 				// versions, so structural compatibility of TSESTree nodes across installs is not provable.
-				checkProgram(program as unknown as never, context, VUE_DEF, {
+				checkProgram(program, context, VUE_DEF, {
 					...ruleOptions,
 					isSpacingRuleEnabled: false,
 				});

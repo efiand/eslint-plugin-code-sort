@@ -5,10 +5,22 @@ import { describe, expect, it } from 'vitest';
 import { declarationSpacingRule } from '../src/rules/declaration-spacing.js';
 import { moduleOrderRule } from '../src/rules/module-order.js';
 
+const ORDER_MESSAGE_IDS = new Set(['alphabet', 'dependency', 'partOrder', 'subOrder']);
+
+const SPACING_MESSAGE_IDS = new Set(['blankLine', 'blankLineAfterImport', 'commentTight']);
 const linter = new Linter();
 
-const ORDER_MESSAGE_IDS = new Set(['alphabet', 'dependency', 'partOrder', 'subOrder']);
-const SPACING_MESSAGE_IDS = new Set(['blankLine', 'blankLineAfterImport', 'commentTight']);
+function verifyDeclarationSpacing(code: string) {
+	return linter.verify(code, {
+		languageOptions: { ecmaVersion: 'latest', parser, parserOptions: { sourceType: 'module' } },
+		plugins: {
+			test: {
+				rules: { 'declaration-spacing': declarationSpacingRule },
+			},
+		},
+		rules: { 'test/declaration-spacing': 'error' },
+	});
+}
 
 function verifyModuleOrder(code: string) {
 	// Правило — не опция, а плагин: объект правила в `rules` ESLint клонирует и падает на DataCloneError.
@@ -20,18 +32,6 @@ function verifyModuleOrder(code: string) {
 			},
 		},
 		rules: { 'test/module-order': 'error' },
-	});
-}
-
-function verifyDeclarationSpacing(code: string) {
-	return linter.verify(code, {
-		languageOptions: { ecmaVersion: 'latest', parser, parserOptions: { sourceType: 'module' } },
-		plugins: {
-			test: {
-				rules: { 'declaration-spacing': declarationSpacingRule },
-			},
-		},
-		rules: { 'test/declaration-spacing': 'error' },
 	});
 }
 

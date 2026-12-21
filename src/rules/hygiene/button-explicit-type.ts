@@ -21,7 +21,7 @@ type SvelteElementLike = {
 /** The `type` name in both spellings: `type="button"` attribute and `bind:type` directive. */
 function isTypeNameKey(key: SvelteKeyLike | undefined): boolean {
 	const name = key?.name;
-	return name === 'type' || (typeof name === 'object' && name?.name === 'type');
+	return name === 'type' || (typeof name === 'object' && name.name === 'type');
 }
 
 /** `svelte/button-has-type` skips nodes with spread attributes; this rule closes that gap. */

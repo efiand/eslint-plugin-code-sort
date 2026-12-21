@@ -13,6 +13,7 @@ const EXTERNAL = [
 	'eslint',
 	'eslint-plugin-svelte',
 	'eslint-plugin-vue',
+	'htmlparser2',
 	'svelte-eslint-parser',
 	'typescript',
 	'typescript-eslint',
@@ -33,6 +34,14 @@ try {
 		entry: path.join(packageRoot, 'src', 'svelte-stack.ts'),
 		external: EXTERNAL,
 		outFile: path.join(packageRoot, 'build', 'svelte-stack.js'),
+		packageRoot,
+	});
+
+	await buildPackage({
+		cleanBuildDir: 'none',
+		entry: path.join(packageRoot, 'src', 'mote', 'mote-stack.ts'),
+		external: EXTERNAL,
+		outFile: path.join(packageRoot, 'build', 'mote-stack.js'),
 		packageRoot,
 	});
 } catch (cause) {

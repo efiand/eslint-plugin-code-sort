@@ -1,0 +1,79 @@
+import { RuleTester } from 'eslint';
+import { describe, it } from 'vitest';
+
+import { moteTemplateParser } from '../src/mote/mote-parser.js';
+import { templateAttributesOrderRule } from '../src/rules/template-attributes-order.js';
+
+const ruleTester = new RuleTester({
+	languageOptions: {
+		parser: moteTemplateParser,
+	},
+});
+
+describe('template-attributes-order — mote-js templates', () => {
+	it('accepts the mote group ladder', () => {
+		ruleTester.run('template-attributes-order', templateAttributesOrderRule, {
+			invalid: [],
+			valid: [
+				{ code: '<div></div>', filename: 'index.html' },
+				{ code: '<div class="card"></div>', filename: 'index.html' },
+				{
+					code: '<div class="card" onclick="go"></div>',
+					filename: 'index.html',
+				},
+				{
+					code: '<input type="text" disabled data-role="name" m-key="k" onclick="go">',
+					filename: 'index.html',
+				},
+				{
+					code: '<div class="card">\n\t<span type="hidden" data-id="1"></span>\n</div>',
+					filename: 'index.html',
+				},
+			],
+		});
+	});
+
+	it('reports and fixes group inversions', () => {
+		ruleTester.run('template-attributes-order', templateAttributesOrderRule, {
+			invalid: [
+				{
+					code: '<div onclick="go" class="card"></div>',
+					errors: [{ messageId: 'moteExpectedOrder' }],
+					filename: 'index.html',
+					output: '<div class="card" onclick="go"></div>',
+				},
+				{
+					code: '<input disabled data-role="name" type="text">',
+					errors: [{ messageId: 'moteExpectedOrder' }],
+					filename: 'index.html',
+					output: '<input type="text" disabled data-role="name">',
+				},
+				{
+					code: '<div m-key="k" data-role="name"></div>',
+					errors: [{ messageId: 'moteExpectedOrder' }],
+					filename: 'index.html',
+					output: '<div data-role="name" m-key="k"></div>',
+				},
+				{
+					code: '<a src="b.png" href="a.html"></a>',
+					errors: [{ messageId: 'moteExpectedOrder' }],
+					filename: 'index.html',
+					output: '<a href="a.html" src="b.png"></a>',
+				},
+				{
+					code: '<input disabled="{on}" checked>',
+					errors: [{ messageId: 'moteExpectedOrder' }],
+					filename: 'index.html',
+					output: '<input checked disabled="{on}">',
+				},
+				{
+					code: '<div class="card"><span data-id="1" type="hidden"></span></div>',
+					errors: [{ messageId: 'moteExpectedOrder' }],
+					filename: 'index.html',
+					output: '<div class="card"><span type="hidden" data-id="1"></span></div>',
+				},
+			],
+			valid: [],
+		});
+	});
+});
