@@ -1,5 +1,7 @@
 import { QuoteType, Tokenizer } from 'htmlparser2';
 
+import { CODE_SORT_PLUGIN_VERSION } from '../version.js';
+
 import type { TokenizerCallbacks } from 'htmlparser2';
 
 type MoteAttribute = {
@@ -267,7 +269,7 @@ const moteTemplateParser = {
 	// by name/version instead of serializing it.
 	meta: {
 		name: 'eslint-plugin-code-sort/mote-template-parser',
-		version: '0.3.3',
+		version: CODE_SORT_PLUGIN_VERSION,
 	},
 	parseForESLint(code: string): { ast: MoteProgram } {
 		return { ast: parseMoteTemplate(code) };

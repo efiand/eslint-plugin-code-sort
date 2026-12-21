@@ -3,6 +3,25 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versions follow [SemVer](https://semver.org/).
 
+## [0.3.4] - 2026-12-21
+
+### Changed
+
+- The plugin `meta` and the mote template parser `meta` now take their name/version from a single
+  `src/version.ts` instead of hard-coded literals (which had drifted to `0.2.0`/`0.3.3`).
+  `tests/version.test.ts` fails if those constants diverge from `package.json`, so a release bump
+  needs only the manifest.
+
+### Fixed
+
+- `createMoteEslintStack()` now switches the type-aware rules off on template files (spreading
+  `ts.configs.disableTypeChecked`, mirroring the svelte layer) and ignores markdown code fences
+  (`ignores: ['**/*.md/**']`). The recommended stack enables `ts.configs.strictTypeChecked` globally,
+  so a `.html` template — and the `0_0.html` a Markdown processor extracts from a ```html fence in a
+  doc — was linted with `@typescript-eslint/*` rules against the mote parser's program-less AST,
+  crashing with `You have used a rule which requires type information, but don't have parserOptions
+  set to generate type information for this file`.
+
 ## [0.3.3] - 2026-12-21
 
 ### Fixed

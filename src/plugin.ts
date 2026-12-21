@@ -5,14 +5,15 @@ import { noIrregularWhitespaceTextRule } from './rules/hygiene/no-irregular-whit
 import { moduleOrderRule } from './rules/module-order.js';
 import { svelteScriptOrderRule } from './rules/script-order-svelte.js';
 import { templateAttributesOrderRule } from './rules/template-attributes-order.js';
+import { CODE_SORT_PLUGIN_NAME, CODE_SORT_PLUGIN_VERSION } from './version.js';
 import { scriptSetupOrderRule } from './vue/vue-plugin.js';
 
 import type { ESLint } from 'eslint';
 
 const plugin: ESLint.Plugin = {
 	meta: {
-		name: 'eslint-plugin-code-sort',
-		version: '0.2.0',
+		name: CODE_SORT_PLUGIN_NAME,
+		version: CODE_SORT_PLUGIN_VERSION,
 	},
 	rules: {
 		'button-explicit-type': buttonExplicitTypeRule,

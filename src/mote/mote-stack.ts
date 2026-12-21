@@ -1,3 +1,5 @@
+import ts from 'typescript-eslint';
+
 import { moteTemplateParser } from './mote-parser.js';
 
 import type { Linter } from 'eslint';
@@ -26,11 +28,18 @@ export function createMoteEslintStack(options: MoteStackOptions = {}): Linter.Co
 
 	return [
 		{
+			// The recommended stack enables `ts.configs.strictTypeChecked` globally; the mote parser
+			// yields a template AST with no TypeScript program, so those type-aware rules cannot run on a
+			// template file and crash in `getParserServices`. Switch them off the way the svelte layer
+			// does, and skip markdown code fences so documentation samples stay illustrative.
+			...ts.configs.disableTypeChecked,
 			files: [templateFiles],
+			ignores: ['**/*.md/**'],
 			languageOptions: {
 				parser: moteTemplateParser,
 			},
 			rules: {
+				...ts.configs.disableTypeChecked.rules,
 				'code-sort/template-attributes-order': 'error',
 			},
 		},

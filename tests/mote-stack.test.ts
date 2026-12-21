@@ -16,6 +16,14 @@ describe('createMoteEslintStack', () => {
 		expect(block?.files).toEqual(['src/**/*.html']);
 	});
 
+	it('switches off type-aware rules and skips markdown fences on template files', () => {
+		const stack = createMoteEslintStack();
+		const block = stack.find((entry) => entry.rules && 'code-sort/template-attributes-order' in entry.rules);
+		expect(block?.ignores).toEqual(['**/*.md/**']);
+		// The mote parser yields no TypeScript program, so a strictTypeChecked rule must not run here.
+		expect(block?.rules?.['@typescript-eslint/await-thenable']).toBe('off');
+	});
+
 	it('enables code-sort/script-order with the mote-component ladder', () => {
 		const stack = createMoteEslintStack();
 		const block = stack.find((entry) => entry.rules && 'code-sort/script-order' in entry.rules);
