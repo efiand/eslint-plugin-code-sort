@@ -1,4 +1,3 @@
-import plugin from '../plugin.js';
 import { moteTemplateParser } from './mote-parser.js';
 
 import type { Linter } from 'eslint';
@@ -15,21 +14,17 @@ type MoteStackOptions = {
 /**
  * mote-js layer for the ESLint flat config. It is meant to be stacked on top of
  * `createRecommendedEslintStack()` from `@mote-js/conventions`: that stack owns the rest of
- * the module ladder, while this stack owns the mote template parser, the mote attribute order
- * and the reactive rung of component scripts. The script ladder beyond the reactive rung
- * stays the neutral canon's job — the two branches complement, never collide.
+ * the module ladder and registers the `code-sort` plugin, while this stack owns the mote template
+ * parser, the mote attribute order and the reactive rung of component scripts. The script ladder
+ * beyond the reactive rung stays the neutral canon's job — the two branches complement, never
+ * collide. This stack deliberately does not re-register `code-sort`: the recommended stack already
+ * binds the namespace, and re-binding the rolldown-inlined copy would be a plugin redefinition.
  */
 export function createMoteEslintStack(options: MoteStackOptions = {}): Linter.Config[] {
 	const scriptFiles = options.scriptFiles ?? 'src/**/*.client.ts';
 	const templateFiles = options.templateFiles ?? 'src/**/*.html';
 
 	return [
-		{
-			plugins: {
-				'code-sort': plugin,
-			},
-		},
-
 		{
 			files: [templateFiles],
 			languageOptions: {

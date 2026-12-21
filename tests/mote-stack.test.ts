@@ -3,10 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { createMoteEslintStack } from '../src/mote/mote-stack.js';
 
 describe('createMoteEslintStack', () => {
-	it('registers the code-sort plugin', () => {
+	it('leaves the code-sort plugin to the recommended stack', () => {
 		const stack = createMoteEslintStack();
-		const hasPlugins = stack.some((entry) => entry.plugins && 'code-sort' in entry.plugins);
-		expect(hasPlugins).toBe(true);
+		const registersCodeSort = stack.some((entry) => entry.plugins && 'code-sort' in entry.plugins);
+		expect(registersCodeSort).toBe(false);
 	});
 
 	it('pairs the mote template parser with the attribute-order rule', () => {

@@ -1,7 +1,6 @@
 import svelte from 'eslint-plugin-svelte';
 import ts from 'typescript-eslint';
 
-import plugin from './plugin.js';
 import { createSvelteSortAttributesConfig } from './svelte-sort-attributes.js';
 
 import type { Linter } from 'eslint';
@@ -27,9 +26,11 @@ function resolveIsCI(value: boolean | undefined): boolean {
 
 /**
  * Svelte layer for the ESLint flat config. It is meant to be stacked on top of
- * `createRecommendedEslintStack()` from `@mote-js/conventions`: that stack is what
- * resolves the `mote/*` and `unicorn/*` rules, while this stack owns the `code-sort/*`
- * namespace.
+ * `createRecommendedEslintStack()` from `@mote-js/conventions`: that stack registers the
+ * `code-sort`, `mote/*` and `unicorn/*` namespaces, while this stack adds the `svelte` plugin
+ * and the svelte-flavoured rules. The `code-sort` plugin is intentionally not re-registered
+ * here — the recommended stack binds it, and re-binding the inlined copy would collide as a
+ * plugin redefinition.
  */
 export function createSvelteEslintStack(options: SvelteStackOptions = {}): Linter.Config[] {
 	const isCI = resolveIsCI(options.isCI);
@@ -39,7 +40,6 @@ export function createSvelteEslintStack(options: SvelteStackOptions = {}): Linte
 		...svelte.configs.recommended,
 		{
 			plugins: {
-				'code-sort': plugin,
 				svelte,
 			},
 		},

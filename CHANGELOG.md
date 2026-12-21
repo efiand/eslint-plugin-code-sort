@@ -3,6 +3,17 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versions follow [SemVer](https://semver.org/).
 
+## [0.3.2] - 2026-12-21
+
+### Fixed
+
+- `createMoteEslintStack()` and `createSvelteEslintStack()` no longer re-register the
+  `code-sort` plugin. They stack on `createRecommendedEslintStack()` from `@mote-js/conventions`,
+  which already binds the namespace; because rolldown inlines a separate `plugin.js` copy per
+  entry, the preset's own registration was a different object and ESLint rejected a host that
+  spread both with `Cannot redefine plugin "code-sort"`. The presets still reference the
+  `code-sort/*` rules, which resolve against the plugin the recommended stack registers.
+
 ## [0.3.1] - 2026-12-21
 
 ### Fixed
