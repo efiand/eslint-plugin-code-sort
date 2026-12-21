@@ -3,6 +3,15 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versions follow [SemVer](https://semver.org/).
 
+## [0.3.3] - 2026-12-21
+
+### Fixed
+
+- The mote template parser now exposes a `meta` object (`name` + `version`). ESLint 10 serializes
+  the resolved configuration for `--fix`; a custom parser without `meta` was inlined verbatim, so
+  spreading `createMoteEslintStack()` over `.html` templates aborted with
+  `The configuration key "parser.parseForESLint" contains a function value, which cannot be serialized`.
+
 ## [0.3.2] - 2026-12-21
 
 ### Fixed

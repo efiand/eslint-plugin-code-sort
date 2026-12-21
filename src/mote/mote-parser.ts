@@ -262,6 +262,13 @@ function parseMoteTemplate(code: string): MoteProgram {
 }
 
 const moteTemplateParser = {
+	// ESLint ≥9.13 serializes the resolved config; a parser without `meta` is inlined verbatim and
+	// its `parseForESLint` function crashes the dump. The identity lets ESLint reference the parser
+	// by name/version instead of serializing it.
+	meta: {
+		name: 'eslint-plugin-code-sort/mote-template-parser',
+		version: '0.3.3',
+	},
 	parseForESLint(code: string): { ast: MoteProgram } {
 		return { ast: parseMoteTemplate(code) };
 	},
