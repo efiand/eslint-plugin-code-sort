@@ -3,6 +3,16 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versions follow [SemVer](https://semver.org/).
 
+## [0.4.3] - 2026-12-22
+
+### Fixed
+
+- `peerDependencies` declare ranges again: `@typescript-eslint/utils >=8.0.0 <9`,
+  `eslint-plugin-svelte >=3.0.0 <4`, `typescript >=5.4.0 <7`, `typescript-eslint >=8.0.0 <9`.
+  0.4.2 carried exact pins in place of those ranges, which narrowed the published contract to the
+  versions this repository happens to build against — a consumer on TypeScript 5.9 reads as an
+  unmet peer although the rule engine supports it.
+
 ## [0.4.2] - 2026-12-22
 
 ### Added

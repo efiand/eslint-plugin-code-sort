@@ -59,11 +59,11 @@
 	"license": "MIT",
 	"name": "eslint-plugin-code-sort",
 	"peerDependencies": {
-		"@typescript-eslint/utils": "8.77.0",
+		"@typescript-eslint/utils": ">=8.0.0 <9",
 		"eslint": ">=10.14.0 <11.0.0",
-		"eslint-plugin-svelte": "3.24.1",
-		"typescript": "6.0.3",
-		"typescript-eslint": "8.77.0"
+		"eslint-plugin-svelte": ">=3.0.0 <4",
+		"typescript": ">=5.4.0 <7",
+		"typescript-eslint": ">=8.0.0 <9"
 	},
 	"peerDependenciesMeta": {
 		"eslint-plugin-svelte": {
@@ -98,5 +98,5 @@
 		"typecheck": "tsc --noEmit -p tsconfig.json"
 	},
 	"type": "module",
-	"version": "0.4.2"
+	"version": "0.4.3"
 }
