@@ -3,6 +3,20 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versions follow [SemVer](https://semver.org/).
 
+## [0.4.2] - 2026-12-22
+
+### Added
+
+- README carries npm and CI badges, and CI publishes a Jekyll site to GitHub Pages on every push
+  to `main`: `pnpm pages` assembles `dist/` (index.md from the README, CHANGELOG.md, `_config.yml`)
+  and the deploy job uploads it to the `github-pages` environment.
+
+### Changed
+
+- Template attribute grouping tests boolean names against their camelCase form: `is-primary` and
+  `has-submit-button` join the `is*` / `has*` boolean group, because the framework addresses both
+  spellings as one prop (`camelName`, 2.5).
+
 ## [0.4.1] - 2026-12-22
 
 ### Changed

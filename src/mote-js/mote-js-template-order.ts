@@ -5,7 +5,9 @@ type SortTuple = (number | string)[];
 
 /**
  * Native HTML boolean spellings plus mote-js UI/ARIA booleans (`is*` / `has*`), mirroring the
- * framework's `BOOLEAN_SORT_ATTRIBUTE_PATTERN`.
+ * framework's `BOOLEAN_SORT_ATTRIBUTE_PATTERN`. Tested against the camelCase form of the name:
+ * the framework addresses `is-primary` and `isPrimary` as one prop (`camelName`, 2.5), so both
+ * spellings belong to the same group.
  */
 const BOOLEAN_ATTRIBUTE_PATTERN =
 	/^(?:async|autofocus|autoplay|checked|controls|defer|disabled|hidden|loop|module|multiple|muted|nomodule|novalidate|open|readonly|required|reversed|selected|is[A-Z]\w*|has[A-Z]\w*)$/u;
@@ -159,7 +161,7 @@ function getAttributeGroup(name: string): number {
 	if (EVENT_ATTRIBUTE_PATTERN.test(name)) {
 		return GROUP_EVENT;
 	}
-	if (BOOLEAN_ATTRIBUTE_PATTERN.test(name)) {
+	if (BOOLEAN_ATTRIBUTE_PATTERN.test(toCamelCase(name))) {
 		return GROUP_BOOLEAN;
 	}
 	return GROUP_VALUED;
@@ -170,6 +172,11 @@ function getAttributeSortTuple(attribute: MoteJsAttribute, isAlphabeticalSort: b
 		return [getAttributeGroup(attribute.name), attribute.name];
 	}
 	return [getAttributeGroup(attribute.name)];
+}
+
+/** The framework's `camelName` (2.5): `is-primary` and `isPrimary` address one prop. */
+function toCamelCase(name: string): string {
+	return name.replaceAll(/-([a-z0-9])/g, (_, char: string) => char.toUpperCase());
 }
 
 export { BOOLEAN_ATTRIBUTE_PATTERN, createMoteJsAttributesListener, getAttributeGroup };

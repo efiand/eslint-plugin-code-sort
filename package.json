@@ -7,17 +7,17 @@
 	"devDependencies": {
 		"@biomejs/biome": "2.6.11",
 		"@eslint/js": "10.0.1",
-		"@eslint/markdown": "8.0.3",
-		"@mote-js/conventions": "0.2.0",
-		"@mote-js/eslint-plugin": "0.2.0",
+		"@eslint/markdown": "9.1.0",
+		"@mote-js/conventions": "0.3.0",
+		"@mote-js/eslint-plugin": "0.3.0",
 		"@types/estree": "1.0.11",
 		"@types/node": "26.6.12",
-		"@typescript-eslint/utils": "8.76.0",
+		"@typescript-eslint/utils": "8.77.0",
 		"eslint": "10.17.0",
 		"eslint-plugin-jsdoc": "65.9.2",
 		"eslint-plugin-perfectionist": "5.14.0",
 		"eslint-plugin-svelte": "3.24.1",
-		"eslint-plugin-unicorn": "79.0.0",
+		"eslint-plugin-unicorn": "81.0.2",
 		"eslint-plugin-unused-imports": "4.4.1",
 		"globals": "17.15.1",
 		"husky": "9.1.7",
@@ -27,7 +27,7 @@
 		"svelte": "5.63.0",
 		"svelte-eslint-parser": "1.13.0",
 		"typescript": "6.0.3",
-		"typescript-eslint": "8.76.0",
+		"typescript-eslint": "8.77.0",
 		"vitest": "5.1.2",
 		"vue-eslint-parser": "10.5.1"
 	},
@@ -55,14 +55,15 @@
 		"README.md",
 		"build"
 	],
+	"homepage": "https://efiand.github.io/eslint-plugin-code-sort",
 	"license": "MIT",
 	"name": "eslint-plugin-code-sort",
 	"peerDependencies": {
-		"@typescript-eslint/utils": ">=8.0.0 <9",
+		"@typescript-eslint/utils": "8.77.0",
 		"eslint": ">=10.14.0 <11.0.0",
-		"eslint-plugin-svelte": ">=3.0.0 <4",
-		"typescript": ">=5.4.0 <7",
-		"typescript-eslint": ">=8.0.0 <9"
+		"eslint-plugin-svelte": "3.24.1",
+		"typescript": "6.0.3",
+		"typescript-eslint": "8.77.0"
 	},
 	"peerDependenciesMeta": {
 		"eslint-plugin-svelte": {
@@ -89,6 +90,7 @@
 		"build": "node ./bin/build.js",
 		"lint": "conventions lint",
 		"lint:fix": "conventions lint --fix",
+		"pages": "node ./bin/build-pages.js",
 		"prepare": "husky",
 		"prepublishOnly": "pnpm build",
 		"renew": "conventions renew --actions",
@@ -96,5 +98,5 @@
 		"typecheck": "tsc --noEmit -p tsconfig.json"
 	},
 	"type": "module",
-	"version": "0.4.1"
+	"version": "0.4.2"
 }

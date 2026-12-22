@@ -6,5 +6,6 @@
 .serena/memories
 .serena/project.local.yml
 build
+dist
 node_modules
 tmp/

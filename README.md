@@ -1,5 +1,8 @@
 # eslint-plugin-code-sort
 
+[![npm version](https://img.shields.io/npm/v/eslint-plugin-code-sort.svg)](https://www.npmjs.com/package/eslint-plugin-code-sort)
+[![CI](https://github.com/efiand/eslint-plugin-code-sort/actions/workflows/ci.yml/badge.svg)](https://github.com/efiand/eslint-plugin-code-sort/actions/workflows/ci.yml)
+
 Sorting rules for plain TS/JS modules and framework code blocks, built on the
 framework-neutral `@mote-js/sort-core` engine. The engine ships the neutral canon
 (`module-order`, `declaration-spacing`) that orders any script module; this
@@ -96,6 +99,7 @@ repository.
 ```sh
 pnpm install
 pnpm build      # tsc declarations + rolldown bundle into build/
+pnpm pages      # GitHub Pages site into dist/ (index.md, CHANGELOG.md, _config.yml)
 pnpm lint       # conventions lint: ESLint, Markdown, Biome, typecheck
 pnpm test       # vitest over tests/**/*.test.ts
 pnpm typecheck  # tsc --noEmit
@@ -104,6 +108,11 @@ pnpm renew      # dependencies to latest, tool pins in configs, GitHub Actions
 
 `eslint.config.js` imports the plugin from the built `./build/index.js`, so run
 `pnpm build` after changing `src/` and before `pnpm lint`. Details: **CONTRIBUTING.md**.
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md) (local file; the same path lives on
+[GitHub Pages](https://efiand.github.io/eslint-plugin-code-sort/CHANGELOG.md)).
 
 ## License
 

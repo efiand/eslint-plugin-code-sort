@@ -1,7 +1,8 @@
 import { RuleTester } from 'eslint';
-import { describe, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { moteJsTemplateParser } from '../src/mote-js/mote-js-parser.js';
+import { getAttributeGroup } from '../src/mote-js/mote-js-template-order.js';
 import { templateAttributesOrderRule } from '../src/rules/template-attributes-order.js';
 
 const ruleTester = new RuleTester({
@@ -27,6 +28,14 @@ describe('template-attributes-order — mote-js templates', () => {
 				},
 				{
 					code: '<div class="card">\n\t<span type="hidden" data-id="1"></span>\n</div>',
+					filename: 'index.html',
+				},
+				{
+					code: '<recipe-card title="Борщ" is-primary="true"></recipe-card>',
+					filename: 'index.html',
+				},
+				{
+					code: '<input type="text" checked disabled has-submit-button>',
 					filename: 'index.html',
 				},
 			],
@@ -72,8 +81,27 @@ describe('template-attributes-order — mote-js templates', () => {
 					filename: 'index.html',
 					output: '<div class="card"><span type="hidden" data-id="1"></span></div>',
 				},
+				{
+					code: '<recipe-card is-primary="true" title="Паста"></recipe-card>',
+					errors: [{ messageId: 'moteJsExpectedOrder' }],
+					filename: 'index.html',
+					output: '<recipe-card title="Паста" is-primary="true"></recipe-card>',
+				},
+				{
+					code: '<a has-submit="true" type="text" is-primary="true"></a>',
+					errors: [{ messageId: 'moteJsExpectedOrder' }],
+					filename: 'index.html',
+					output: '<a type="text" has-submit="true" is-primary="true"></a>',
+				},
 			],
 			valid: [],
 		});
+	});
+
+	it('classifies kebab and camel boolean spellings alike', () => {
+		expect(getAttributeGroup('is-primary')).toBe(getAttributeGroup('isPrimary'));
+		expect(getAttributeGroup('is-primary')).toBe(getAttributeGroup('checked'));
+		expect(getAttributeGroup('has-submit-button')).toBe(getAttributeGroup('hasSubmitButton'));
+		expect(getAttributeGroup('has-submit-button')).toBe(getAttributeGroup('checked'));
 	});
 });

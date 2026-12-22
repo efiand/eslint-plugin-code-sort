@@ -27,6 +27,7 @@ from `./build/index.js`.
 | `pnpm build`     | `tsc` declarations, then a rolldown ESM bundle into `build/`          |
 | `pnpm lint`      | `conventions lint`: ESLint, Markdown, Biome, typecheck                |
 | `pnpm lint:fix`  | `conventions lint --fix`                                              |
+| `pnpm pages`     | GitHub Pages site into `dist/` (Jekyll source for CI)                 |
 | `pnpm renew`     | dependencies to latest, tool pins in configs, GitHub Actions versions |
 | `pnpm test`      | Vitest over `tests/**/*.test.ts`                                      |
 | `pnpm typecheck` | `tsc --noEmit -p tsconfig.json`                                       |
@@ -44,8 +45,10 @@ moves upward only, so a CI ahead of the local one is reported, not rewritten.
 `pnpm lint` runs the `conventions` CLI from `@mote-js/conventions`: ESLint, Stylelint
 (only when a `stylelint.config.js` exists — this repository has none), Markdownlint,
 Biome last, then `pnpm typecheck`. The Markdown rules come from the `./markdownlint`
-config that package ships, so the repository keeps no options file of its own;
-Markdown alone runs through `pnpm exec conventions md-lint`.
+config that package ships; the repository's own `.markdownlint-cli2.jsonc` adds one
+exemption on top — `dist/**`, the generated Pages source that duplicates README and
+CHANGELOG with a Jekyll front matter; Markdown alone runs through
+`pnpm exec conventions md-lint`.
 
 - `eslint.config.js` — `typescript-eslint` `strictTypeChecked` plus this package's
   own rules (`code-sort/module-order`, `code-sort/declaration-spacing`). Ignores
