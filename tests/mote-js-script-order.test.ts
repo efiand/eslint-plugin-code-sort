@@ -14,7 +14,7 @@ const ruleTester = new RuleTester({
 	},
 });
 
-describe('script-order — mote-component ladder', () => {
+describe('script-order — mote-js-component ladder', () => {
 	it('accepts the reactive rung in signal → computed → effect order', () => {
 		ruleTester.run('script-order', svelteScriptOrderRule, {
 			invalid: [],
@@ -22,19 +22,19 @@ describe('script-order — mote-component ladder', () => {
 				{
 					code: 'const count = signal(0);\nconst total = computed(() => count() + 1);',
 					filename: 'index.client.ts',
-					options: [{ scriptRanks: 'mote-component' }],
+					options: [{ scriptRanks: 'mote-js-component' }],
 				},
 				{
 					code: 'effect(() => {});',
 					filename: 'index.client.ts',
-					options: [{ scriptRanks: 'mote-component' }],
+					options: [{ scriptRanks: 'mote-js-component' }],
 				},
 				{
-					// The mote mode ranks the reactive rung only; everything else stays
+					// The mote-js mode ranks the reactive rung only; everything else stays
 					// the neutral canon's job and this rule keeps quiet about it.
 					code: 'const VALUE = 1;\nlet counter = 0;\n\nfunction tick() {\n\tcounter += 1;\n}',
 					filename: 'index.client.ts',
-					options: [{ scriptRanks: 'mote-component' }],
+					options: [{ scriptRanks: 'mote-js-component' }],
 				},
 			],
 		});
@@ -48,13 +48,13 @@ describe('script-order — mote-component ladder', () => {
 					code: 'const total = computed(() => 1 + 1);\nconst count = signal(0);',
 					errors: [{ messageId: 'subOrder' }],
 					filename: 'index.client.ts',
-					options: [{ scriptRanks: 'mote-component' }],
+					options: [{ scriptRanks: 'mote-js-component' }],
 				},
 				{
 					code: 'const b = signal(1);\nconst a = signal(0);',
 					errors: [{ messageId: 'alphabet' }],
 					filename: 'index.client.ts',
-					options: [{ scriptRanks: 'mote-component' }],
+					options: [{ scriptRanks: 'mote-js-component' }],
 				},
 			],
 			valid: [],

@@ -1,5 +1,5 @@
 import type { Rule } from 'eslint';
-import type { MoteAttribute, MoteChild, MoteElement, MoteProgram } from './mote-parser.js';
+import type { MoteJsAttribute, MoteJsChild, MoteJsElement, MoteJsProgram } from './mote-js-parser.js';
 
 type SortTuple = (number | string)[];
 
@@ -21,7 +21,7 @@ const GROUP_VALUED = 1;
 
 function checkElementOrder(
 	context: Rule.RuleContext,
-	attributes: readonly MoteAttribute[],
+	attributes: readonly MoteJsAttribute[],
 	isAlphabeticalSort: boolean,
 ): boolean {
 	const [firstAttrInOrder] = attributes;
@@ -45,8 +45,8 @@ function checkElementOrder(
 				fix(fixer: Rule.RuleFixer) {
 					return fixAttributeOrder(context, attributes, isAlphabeticalSort, fixer);
 				},
-				messageId: 'moteExpectedOrder',
-				// MoteAttribute is a plain AST node of our own parser, not an ESTree one.
+				messageId: 'moteJsExpectedOrder',
+				// MoteJsAttribute is a plain AST node of our own parser, not an ESTree one.
 				node: current as unknown as never,
 			});
 			return true;
@@ -56,9 +56,9 @@ function checkElementOrder(
 	return false;
 }
 
-function collectElements(nodes: readonly MoteChild[], elements: MoteElement[] = []): MoteElement[] {
+function collectElements(nodes: readonly MoteJsChild[], elements: MoteJsElement[] = []): MoteJsElement[] {
 	for (const node of nodes) {
-		if (node.type !== 'MoteElement') {
+		if (node.type !== 'MoteJsElement') {
 			continue;
 		}
 		elements.push(node);
@@ -83,15 +83,15 @@ function compareSortTuple(left: SortTuple, right: SortTuple): number {
 }
 
 /**
- * The mote-js branch of the attribute-order rule: parses the template through the mote parser's
+ * The mote-js branch of the attribute-order rule: parses the template through the mote-js parser's
  * AST and walks `Program` manually, so no reliance on ESLint traversing our custom node types.
  */
-function createMoteAttributesListener(context: Rule.RuleContext): Rule.RuleListener {
+function createMoteJsAttributesListener(context: Rule.RuleContext): Rule.RuleListener {
 	const rawOptions = (context.options[0] ?? {}) as Record<string, unknown>;
 	const isAlphabeticalSort = typeof rawOptions['alphabetical'] === 'boolean' ? rawOptions['alphabetical'] : true;
 	return {
 		Program(node) {
-			const program = node as unknown as MoteProgram;
+			const program = node as unknown as MoteJsProgram;
 			const elements = collectElements(program.body);
 			for (const element of elements) {
 				if (element.attributes.length <= 1) {
@@ -106,7 +106,7 @@ function createMoteAttributesListener(context: Rule.RuleContext): Rule.RuleListe
 /** Rewrites the whole attribute list as one span, keeping the original inter-attribute gaps. */
 function fixAttributeOrder(
 	context: Rule.RuleContext,
-	attributes: readonly MoteAttribute[],
+	attributes: readonly MoteJsAttribute[],
 	isAlphabeticalSort: boolean,
 	fixer: Rule.RuleFixer,
 ): Rule.Fix | null {
@@ -115,7 +115,7 @@ function fixAttributeOrder(
 	if (!firstAttr || !lastAttr) {
 		return null;
 	}
-	const sorted = attributes.toSorted((left: MoteAttribute, right: MoteAttribute) => {
+	const sorted = attributes.toSorted((left: MoteJsAttribute, right: MoteJsAttribute) => {
 		const byTuple = compareSortTuple(
 			getAttributeSortTuple(left, isAlphabeticalSort),
 			getAttributeSortTuple(right, isAlphabeticalSort),
@@ -131,7 +131,7 @@ function fixAttributeOrder(
 	}
 	const gaps = attributes
 		.slice(0, -1)
-		.map((attr: MoteAttribute, gapIndex: number) =>
+		.map((attr: MoteJsAttribute, gapIndex: number) =>
 			context.sourceCode.text.slice(attr.range[1], attributes[gapIndex + 1]?.range[0] ?? attr.range[1]),
 		);
 	let text = context.sourceCode.text.slice(sortedFirst.range[0], sortedFirst.range[1]);
@@ -165,11 +165,11 @@ function getAttributeGroup(name: string): number {
 	return GROUP_VALUED;
 }
 
-function getAttributeSortTuple(attribute: MoteAttribute, isAlphabeticalSort: boolean): SortTuple {
+function getAttributeSortTuple(attribute: MoteJsAttribute, isAlphabeticalSort: boolean): SortTuple {
 	if (isAlphabeticalSort) {
 		return [getAttributeGroup(attribute.name), attribute.name];
 	}
 	return [getAttributeGroup(attribute.name)];
 }
 
-export { BOOLEAN_ATTRIBUTE_PATTERN, createMoteAttributesListener, getAttributeGroup };
+export { BOOLEAN_ATTRIBUTE_PATTERN, createMoteJsAttributesListener, getAttributeGroup };

@@ -29,9 +29,9 @@
 			"default": "./build/index.js",
 			"types": "./build/index.d.ts"
 		},
-		"./mote": {
-			"default": "./build/mote-stack.js",
-			"types": "./build/mote-stack.d.ts"
+		"./mote-js": {
+			"default": "./build/mote-js-stack.js",
+			"types": "./build/mote-js-stack.d.ts"
 		},
 		"./package.json": "./package.json",
 		"./svelte": {
@@ -85,5 +85,5 @@
 		"typecheck": "tsc --noEmit -p tsconfig.json"
 	},
 	"type": "module",
-	"version": "0.3.4"
+	"version": "0.4.0"
 }

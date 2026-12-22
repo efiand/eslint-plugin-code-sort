@@ -3,6 +3,30 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versions follow [SemVer](https://semver.org/).
 
+## [0.4.0] - 2026-12-21
+
+### Breaking changes
+
+- The `mote-js` brand is now indivisible across the public API: every identifier, path and
+  option string that used to carry the bare `mote` fragment has been renamed to `mote-js`
+  (kebab, for paths and option values) or `moteJs` / `MoteJs` / `MOTE_JS` (camel / Pascal /
+  screaming, for identifiers).
+  - Subpath `eslint-plugin-code-sort/mote` → `eslint-plugin-code-sort/mote-js`.
+  - `createMoteEslintStack()` → `createMoteJsEslintStack()`; the `MoteStackOptions` type → `MoteJsStackOptions`.
+  - `scriptRanks: 'mote-component'` → `scriptRanks: 'mote-js-component'`; the internal `MOTE_COMPONENT_DEF`
+    constant → `MOTE_JS_COMPONENT_DEF`.
+  - Parser `moteTemplateParser` → `moteJsTemplateParser`; the parser `meta.name` →
+    `eslint-plugin-code-sort/mote-js-template-parser`.
+  - AST node types `MoteAttribute` / `MoteChild` / `MoteElement` / `MoteLoc` / `MotePosition` /
+    `MoteProgram` / `MoteText` → their `MoteJs*` counterparts, and the `type` discriminator
+    strings alongside them.
+  - Rule `template-attributes-order` messageId `moteExpectedOrder` → `moteJsExpectedOrder`.
+  - Source folder `src/mote/` → `src/mote-js/` with files renamed accordingly
+    (`mote-parser.ts` → `mote-js-parser.ts`, and so on); build artefacts follow.
+- Update hosts by pointing the subpath import at `mote-js`, renaming the factory call and
+  the `scriptRanks` option, and swapping any custom rule configuration that referenced the
+  old messageId.
+
 ## [0.3.4] - 2026-12-21
 
 ### Changed

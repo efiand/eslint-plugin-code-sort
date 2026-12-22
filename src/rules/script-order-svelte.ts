@@ -6,7 +6,7 @@ import {
 	SORT_RULE_PROPERTIES,
 } from '@mote-js/sort-core';
 
-import { MOTE_COMPONENT_DEF } from '../mote/mote-modes.js';
+import { MOTE_JS_COMPONENT_DEF } from '../mote-js/mote-js-modes.js';
 import { VUE_DEF } from '../vue/vue-modes.js';
 
 import type { SortRuleOptions } from '@mote-js/sort-core';
@@ -50,13 +50,13 @@ function rungIndex(node: Node): number {
 const svelteScriptOrderRule: Rule.RuleModule = {
 	create(context) {
 		const options = (context.options[0] ?? {}) as SvelteScriptOrderOptions;
-		if (options.scriptRanks === 'mote-component') {
+		if (options.scriptRanks === 'mote-js-component') {
 			return {
 				Program(node) {
 					const program = node as unknown as TSESTree.Program;
 					// Cast through unknown: the two checkouts install different @typescript-eslint/types
 					// versions, so structural compatibility of TSESTree nodes across installs is not provable.
-					checkProgram(program, context, MOTE_COMPONENT_DEF, {
+					checkProgram(program, context, MOTE_JS_COMPONENT_DEF, {
 						...options,
 						isSpacingRuleEnabled: false,
 					});
@@ -113,7 +113,7 @@ const svelteScriptOrderRule: Rule.RuleModule = {
 				additionalProperties: false,
 				properties: {
 					...SORT_RULE_PROPERTIES,
-					scriptRanks: { enum: ['mote-component', 'svelte-runes'], type: 'string' },
+					scriptRanks: { enum: ['mote-js-component', 'svelte-runes'], type: 'string' },
 				},
 				type: 'object',
 			},

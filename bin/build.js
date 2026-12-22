@@ -39,9 +39,9 @@ try {
 
 	await buildPackage({
 		cleanBuildDir: 'none',
-		entry: path.join(packageRoot, 'src', 'mote', 'mote-stack.ts'),
+		entry: path.join(packageRoot, 'src', 'mote-js', 'mote-js-stack.ts'),
 		external: EXTERNAL,
-		outFile: path.join(packageRoot, 'build', 'mote-stack.js'),
+		outFile: path.join(packageRoot, 'build', 'mote-js-stack.js'),
 		packageRoot,
 	});
 } catch (cause) {

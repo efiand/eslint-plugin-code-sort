@@ -6,7 +6,7 @@ import type { ScriptOrderModeDef } from '@mote-js/sort-core';
 
 const NO_SKIP = new Set<number>();
 
-const RANKS_BY_KIND_MOTE_COMPONENT = {
+const RANKS_BY_KIND_MOTE_JS_COMPONENT = {
 	reactive: 7,
 };
 
@@ -17,13 +17,13 @@ const REACTIVE_SUBS: Record<string, number> = {
 	signal: 0,
 };
 
-const MOTE_COMPONENT_DEF: ScriptOrderModeDef = {
+const MOTE_JS_COMPONENT_DEF: ScriptOrderModeDef = {
 	alphabetSkipRanks: NO_SKIP,
-	id: 'mote-component',
+	id: 'mote-js-component',
 	isUpperCamelRanking: true,
 	labelsByRank: { 7: 'reactive (signal → computed → effect)' },
-	ranksByKind: RANKS_BY_KIND_MOTE_COMPONENT,
+	ranksByKind: RANKS_BY_KIND_MOTE_JS_COMPONENT,
 	reactiveSubs: REACTIVE_SUBS,
 };
 
-export { MOTE_COMPONENT_DEF };
+export { MOTE_JS_COMPONENT_DEF };

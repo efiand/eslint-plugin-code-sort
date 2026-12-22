@@ -17,11 +17,11 @@ of component scripts.
 | ------------------------------ | ---------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `module-order`                 | Plain TS/JS modules                            | yes     | Declarations by the neutral canon: imports → types → constants → lets → executable code → functions → export tail                                        |
 | `declaration-spacing`          | Plain TS/JS modules                            | yes     | Blank lines after imports, around multiline declarations and between ladder rungs                                                                        |
-| `script-order`                 | Svelte 5 `<script>`, mote-js component scripts | no      | Declarations inside the block by the runes ladder or the mote reactive rung; needs `scriptRanks`                                                         |
+| `script-order`                 | Svelte 5 `<script>`, mote-js component scripts | no      | Declarations inside the block by the runes ladder or the mote-js reactive rung; needs `scriptRanks`                                                      |
 | `script-setup-order`           | Vue `<script setup>`                           | no      | Script parts, alphabetical runs inside a part, "dependent declaration below"                                                                             |
 | `template-attributes-order`    | Vue and mote-js template elements              | yes     | Vue: attributes by group, with `class`/`id` pinned first and `:key` right after `v-for`; mote-js: `class` → valued → boolean → `data-*` → `m-*` → events |
 | `button-explicit-type`         | Svelte templates                               | no      | Every `<button>` declares an explicit `type`; spread attributes do not exempt it                                                                         |
-| `dom-ref-null`                 | Svelte scripts                                 | no      | `bind:this` refs are `$state(null)` typed `T                                                                                                             | null`, never `T | undefined` |
+| `dom-ref-null`                 | Svelte scripts                                 | no      | `bind:this` refs are `$state(null)` typed `T \| null`, never `T \| undefined`                                                                            |
 | `no-irregular-whitespace-text` | Svelte templates                               | no      | Irregular whitespace in template text is flagged except NBSP (U+00A0)                                                                                    |
 
 The ordering rules are `layout` type: they report position, never semantics. The
@@ -73,17 +73,17 @@ subpath is imported.
 
 ## mote-js preset
 
-`eslint-plugin-code-sort/mote` exports `createMoteEslintStack()`: the layer for
-a mote-js host — the bundled template parser for `src/**/*.html`, the mote
-attribute order, and `code-sort/script-order` with the `mote-component` ladder
+`eslint-plugin-code-sort/mote-js` exports `createMoteJsEslintStack()`: the layer for
+a mote-js host — the bundled template parser for `src/**/*.html`, the mote-js
+attribute order, and `code-sort/script-order` with the `mote-js-component` ladder
 (`src/**/*.client.ts`). The ladder beyond the reactive rung stays the neutral
 canon's job: `module-order` from the `@mote-js` stack keeps ordering everything
-the mote mode does not rank, so the two branches complement each other.
+the mote-js mode does not rank, so the two branches complement each other.
 
 ```js
-import { createMoteEslintStack } from 'eslint-plugin-code-sort/mote';
+import { createMoteJsEslintStack } from 'eslint-plugin-code-sort/mote-js';
 
-export default [...createMoteEslintStack()];
+export default [...createMoteJsEslintStack()];
 ```
 
 Both globs are overridable through the `templateFiles` and `scriptFiles` options.

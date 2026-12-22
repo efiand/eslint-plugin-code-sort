@@ -4,56 +4,56 @@ import { CODE_SORT_PLUGIN_VERSION } from '../version.js';
 
 import type { TokenizerCallbacks } from 'htmlparser2';
 
-type MoteAttribute = {
+type MoteJsAttribute = {
 	/** Span of the whole attribute, name and quotes included. */
-	loc: MoteLoc;
+	loc: MoteJsLoc;
 	name: string;
 	range: [number, number];
-	type: 'MoteAttribute';
+	type: 'MoteJsAttribute';
 	/** The value text without quotes; `null` for a bare `disabled`. */
 	value: null | string;
 };
 
-type MoteChild = MoteElement | MoteText;
+type MoteJsChild = MoteJsElement | MoteJsText;
 
-type MoteElement = {
-	attributes: MoteAttribute[];
-	children: MoteChild[];
-	loc: MoteLoc;
+type MoteJsElement = {
+	attributes: MoteJsAttribute[];
+	children: MoteJsChild[];
+	loc: MoteJsLoc;
 	range: [number, number];
 	tag: string;
-	type: 'MoteElement';
+	type: 'MoteJsElement';
 };
 
-type MoteLoc = {
-	end: MotePosition;
-	start: MotePosition;
+type MoteJsLoc = {
+	end: MoteJsPosition;
+	start: MoteJsPosition;
 };
 
-type MotePosition = {
+type MoteJsPosition = {
 	column: number;
 	line: number;
 };
 
-type MoteProgram = {
-	body: MoteChild[];
+type MoteJsProgram = {
+	body: MoteJsChild[];
 	comments: never[];
-	loc: MoteLoc;
+	loc: MoteJsLoc;
 	range: [number, number];
 	sourceType: 'module';
 	tokens: never[];
 	type: 'Program';
 };
 
-type MoteText = {
-	loc: MoteLoc;
+type MoteJsText = {
+	loc: MoteJsLoc;
 	range: [number, number];
-	type: 'MoteText';
+	type: 'MoteJsText';
 	value: string;
 };
 
 // Void elements never hold children; a stack frame for one would swallow the next element.
-// The list is short on purpose: a mote template markup uses nothing beyond these.
+// The list is short on purpose: a mote-js template markup uses nothing beyond these.
 const VOID_TAGS = new Set([
 	'area',
 	'base',
@@ -71,7 +71,7 @@ const VOID_TAGS = new Set([
 	'wbr',
 ]);
 
-function buildLoc(offsets: readonly number[], start: number, end: number): MoteLoc {
+function buildLoc(offsets: readonly number[], start: number, end: number): MoteJsLoc {
 	return { end: offsetToPosition(offsets, end), start: offsetToPosition(offsets, start) };
 }
 
@@ -86,7 +86,7 @@ function collectLineOffsets(code: string): number[] {
 }
 
 /** Binary search over the line-start table: the line a character offset falls into. */
-function offsetToPosition(offsets: readonly number[], offset: number): MotePosition {
+function offsetToPosition(offsets: readonly number[], offset: number): MoteJsPosition {
 	let low = 0;
 	let high = offsets.length - 1;
 	while (low < high) {
@@ -101,40 +101,40 @@ function offsetToPosition(offsets: readonly number[], offset: number): MotePosit
 }
 
 /**
- * The mote template AST: `Tokenizer`-driven, span-accurate, without the repair layer a browser
+ * The mote-js template AST: `Tokenizer`-driven, span-accurate, without the repair layer a browser
  * parser adds. Comments and doctypes are dropped — the tree only feeds the attribute-order rule,
  * which reads elements and their attributes.
  */
-function parseMoteTemplate(code: string): MoteProgram {
+function parseMoteJsTemplate(code: string): MoteJsProgram {
 	const lineOffsets = collectLineOffsets(code);
-	const root: MoteElement = {
+	const root: MoteJsElement = {
 		attributes: [],
 		children: [],
 		loc: buildLoc(lineOffsets, 0, code.length),
 		range: [0, code.length],
 		tag: '#root',
-		type: 'MoteElement',
+		type: 'MoteJsElement',
 	};
-	const stack: MoteElement[] = [root];
+	const stack: MoteJsElement[] = [root];
 
 	let pendingTag = '';
 	let pendingStart = 0;
-	let pendingAttributes: MoteAttribute[] = [];
+	let pendingAttributes: MoteJsAttribute[] = [];
 	let attrNameStart = -1;
 	let attrNameEnd = -1;
 	let attrValueStart = -1;
 	let attrValueEnd = -1;
 	let attrQuote = QuoteType.NoValue;
 
-	function top(): MoteElement {
+	function top(): MoteJsElement {
 		return stack.at(-1) ?? root;
 	}
 
 	function addText(start: number, end: number): void {
-		const node: MoteText = {
+		const node: MoteJsText = {
 			loc: buildLoc(lineOffsets, start, end),
 			range: [start, end],
-			type: 'MoteText',
+			type: 'MoteJsText',
 			value: code.slice(start, end),
 		};
 		top().children.push(node);
@@ -151,7 +151,7 @@ function parseMoteTemplate(code: string): MoteProgram {
 			loc: buildLoc(lineOffsets, attrNameStart, end),
 			name: code.slice(attrNameStart, attrNameEnd),
 			range: [attrNameStart, end],
-			type: 'MoteAttribute',
+			type: 'MoteJsAttribute',
 			value: hasValue ? code.slice(attrValueStart, attrValueEnd) : null,
 		});
 		attrNameStart = -1;
@@ -163,13 +163,13 @@ function parseMoteTemplate(code: string): MoteProgram {
 		if (!pendingTag) {
 			return;
 		}
-		const element: MoteElement = {
+		const element: MoteJsElement = {
 			attributes: pendingAttributes,
 			children: [],
 			loc: buildLoc(lineOffsets, pendingStart, tagBodyEnd + 1),
 			range: [pendingStart, tagBodyEnd + 1],
 			tag: pendingTag,
-			type: 'MoteElement',
+			type: 'MoteJsElement',
 		};
 		top().children.push(element);
 		pendingTag = '';
@@ -263,18 +263,18 @@ function parseMoteTemplate(code: string): MoteProgram {
 	};
 }
 
-const moteTemplateParser = {
+const moteJsTemplateParser = {
 	// ESLint ≥9.13 serializes the resolved config; a parser without `meta` is inlined verbatim and
 	// its `parseForESLint` function crashes the dump. The identity lets ESLint reference the parser
 	// by name/version instead of serializing it.
 	meta: {
-		name: 'eslint-plugin-code-sort/mote-template-parser',
+		name: 'eslint-plugin-code-sort/mote-js-template-parser',
 		version: CODE_SORT_PLUGIN_VERSION,
 	},
-	parseForESLint(code: string): { ast: MoteProgram } {
-		return { ast: parseMoteTemplate(code) };
+	parseForESLint(code: string): { ast: MoteJsProgram } {
+		return { ast: parseMoteJsTemplate(code) };
 	},
 };
 
-export type { MoteAttribute, MoteChild, MoteElement, MoteLoc, MotePosition, MoteProgram, MoteText };
-export { moteTemplateParser };
+export type { MoteJsAttribute, MoteJsChild, MoteJsElement, MoteJsLoc, MoteJsPosition, MoteJsProgram, MoteJsText };
+export { moteJsTemplateParser };

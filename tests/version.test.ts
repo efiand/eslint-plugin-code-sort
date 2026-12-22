@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-import { moteTemplateParser } from '../src/mote/mote-parser.js';
+import { moteJsTemplateParser } from '../src/mote-js/mote-js-parser.js';
 import plugin from '../src/plugin.js';
 import { CODE_SORT_PLUGIN_NAME, CODE_SORT_PLUGIN_VERSION } from '../src/version.js';
 
@@ -17,8 +17,8 @@ describe('package identity', () => {
 		expect(plugin.meta).toEqual({ name: CODE_SORT_PLUGIN_NAME, version: CODE_SORT_PLUGIN_VERSION });
 	});
 
-	it('shares the manifest version with the mote template parser meta', () => {
+	it('shares the manifest version with the mote-js template parser meta', () => {
 		// The parser needs `meta` for ESLint config serialization; its version must track the package.
-		expect(moteTemplateParser.meta.version).toBe(CODE_SORT_PLUGIN_VERSION);
+		expect(moteJsTemplateParser.meta.version).toBe(CODE_SORT_PLUGIN_VERSION);
 	});
 });
