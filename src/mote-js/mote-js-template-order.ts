@@ -1,16 +1,17 @@
+import { BOOLEAN_SORT_ATTRIBUTE_PATTERN } from '@mote-js/eslint-plugin';
+
+import type { MoteJsAttribute, MoteJsChild, MoteJsElement, MoteJsProgram } from '@mote-js/eslint-plugin';
 import type { Rule } from 'eslint';
-import type { MoteJsAttribute, MoteJsChild, MoteJsElement, MoteJsProgram } from './mote-js-parser.js';
 
 type SortTuple = (number | string)[];
 
 /**
- * Native HTML boolean spellings plus mote-js UI/ARIA booleans (`is*` / `has*`), mirroring the
- * framework's `BOOLEAN_SORT_ATTRIBUTE_PATTERN`. Tested against the camelCase form of the name:
- * the framework addresses `is-primary` and `isPrimary` as one prop (`camelName`, 2.5), so both
- * spellings belong to the same group.
+ * Native HTML boolean spellings plus mote-js UI/ARIA booleans (`is*` / `has*`), taken from the
+ * framework plugin's `BOOLEAN_SORT_ATTRIBUTE_PATTERN` (the single source of the dictionary).
+ * Tested against the camelCase form of the name: the framework addresses `is-primary` and
+ * `isPrimary` as one prop (`camelName`, 2.5), so both spellings belong to the same group.
  */
-const BOOLEAN_ATTRIBUTE_PATTERN =
-	/^(?:async|autofocus|autoplay|checked|controls|defer|disabled|hidden|loop|module|multiple|muted|nomodule|novalidate|open|readonly|required|reversed|selected|is[A-Z]\w*|has[A-Z]\w*)$/u;
+const BOOLEAN_ATTRIBUTE_PATTERN = new RegExp(`^${BOOLEAN_SORT_ATTRIBUTE_PATTERN}$`, 'u');
 
 const EVENT_ATTRIBUTE_PATTERN = /^on[a-z]/u;
 

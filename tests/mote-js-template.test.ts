@@ -1,7 +1,7 @@
+import { moteJsTemplateParser } from '@mote-js/eslint-plugin';
 import { RuleTester } from 'eslint';
 import { describe, expect, it } from 'vitest';
 
-import { moteJsTemplateParser } from '../src/mote-js/mote-js-parser.js';
 import { getAttributeGroup } from '../src/mote-js/mote-js-template-order.js';
 import { templateAttributesOrderRule } from '../src/rules/template-attributes-order.js';
 

@@ -4,8 +4,8 @@
 
 One npm package: `eslint-plugin-code-sort`. One `package.json` at the repo root,
 no workspaces, no docs site, no sibling convention packages. The package ships
-framework sorting rules for ESLint and owns every piece of framework knowledge
-in the lint stack.
+framework sorting rules for ESLint: sorting knowledge stays here, while the mote-js
+template parser and the boolean attribute dictionary come from `@mote-js/eslint-plugin`.
 
 - `src/plugin.ts` — plugin surface: rule ids are listed key by key.
 - `src/version.ts` — plugin name and version literals; `tests/version.test.ts`
@@ -13,9 +13,9 @@ in the lint stack.
 - `src/rules/` — `declaration-spacing`, `module-order`, `script-order-svelte`,
   `template-attributes-order`, plus `hygiene/` (`button-explicit-type`,
   `dom-ref-null`, `no-irregular-whitespace-text`).
-- `src/mote-js/` — mote-js template parser (`mote-js-parser.ts`), attribute groups
-  (`mote-js-template-order.ts`), the `mote-js-component` mode (`mote-js-modes.ts`) and the
-  `./mote-js` preset stack (`mote-js-stack.ts`).
+- `src/mote-js/` — attribute groups (`mote-js-template-order.ts`), the `mote-js-component`
+  mode (`mote-js-modes.ts`) and the `./mote-js` preset stack (`mote-js-stack.ts`). The
+  template parser and `BOOLEAN_SORT_ATTRIBUTE_PATTERN` are consumed from `@mote-js/eslint-plugin`.
 - `src/vue/` — Vue tables (`vue-modes.ts`) and the `<script setup>` rule built on
   the engine factory (`vue-plugin.ts`).
 - `src/svelte-stack.ts` — `eslint-plugin-code-sort/svelte` preset, a separate
@@ -32,8 +32,9 @@ repository — not in sources, manifests, configs, tests, or shipped docs. Grep
 `svelte|vue` over `mote-js/packages/*/src` is the check; regenerated `build/`
 output is excluded.
 
-Dependency direction is one-way: sorter → `@mote-js/sort-core`. The engine is a
-factory: `createScriptOrderEngine(modes, { defaultMode })` receives every
+Dependency direction is one-way: sorter → `@mote-js/sort-core` (script-order engine) and
+sorter → `@mote-js/eslint-plugin` (mote-js template parser, boolean attribute dictionary).
+The engine is a factory: `createScriptOrderEngine(modes, { defaultMode })` receives every
 framework recognizer through `ScriptOrderModeDef` descriptors. Supporting a new
 framework means adding a descriptor here (`src/<framework>/<framework>-modes.ts`),
 never editing the engine.

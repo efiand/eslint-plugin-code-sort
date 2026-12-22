@@ -8,12 +8,12 @@ import { buildPackage } from './rolldown/build-package.mjs';
 const packageRoot = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 
 const EXTERNAL = [
+	'@mote-js/eslint-plugin',
 	'@mote-js/sort-core',
 	'@typescript-eslint/utils',
 	'eslint',
 	'eslint-plugin-svelte',
 	'eslint-plugin-vue',
-	'htmlparser2',
 	'svelte-eslint-parser',
 	'typescript',
 	'typescript-eslint',

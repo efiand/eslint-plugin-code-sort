@@ -6,7 +6,7 @@
 # с `@`, YAML читает как ошибку.
 minimumReleaseAgeExclude:
   - "@mote-js/conventions@0.3.0"
-  - "@mote-js/eslint-plugin@0.3.0"
+  - "@mote-js/eslint-plugin@0.4.0"
   - "@mote-js/sort-core@0.2.0"
   - "eslint-plugin-code-sort@0.4.1"
   - "eslint-plugin-jsdoc@65.9.2"

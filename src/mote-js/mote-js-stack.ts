@@ -1,6 +1,5 @@
+import { moteJsTemplateParser } from '@mote-js/eslint-plugin';
 import ts from 'typescript-eslint';
-
-import { moteJsTemplateParser } from './mote-js-parser.js';
 
 import type { Linter } from 'eslint';
 

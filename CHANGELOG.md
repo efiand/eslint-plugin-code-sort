@@ -3,6 +3,20 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versions follow [SemVer](https://semver.org/).
 
+## [0.4.4] - 2026-12-22
+
+### Changed
+
+- The mote-js template parser now ships in `@mote-js/eslint-plugin` (0.4.0): this repository drops
+  `src/mote-js/mote-js-parser.ts` and the `htmlparser2` dependency, and `mote-js-stack.ts` wires
+  `moteJsTemplateParser` from the plugin.
+- The boolean attribute dictionary is no longer mirrored: `mote-js-template-order.ts` builds its
+  pattern from the plugin's `BOOLEAN_SORT_ATTRIBUTE_PATTERN` export. `@mote-js/eslint-plugin`
+  becomes a runtime dependency and stays external to the bundle.
+- `peerDependencies` declare `minimatch >=11.0.0 <12`, the range `@mote-js/eslint-plugin` asks
+  for: its template layer matches file paths with `minimatch`, and the mote-js preset pulls that
+  plugin into the runtime graph. `eslint >=10.14.0` brings `^11.0.5`, so nothing new must resolve.
+
 ## [0.4.3] - 2026-12-22
 
 ### Fixed

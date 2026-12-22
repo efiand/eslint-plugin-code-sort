@@ -77,11 +77,13 @@ subpath is imported.
 ## mote-js preset
 
 `eslint-plugin-code-sort/mote-js` exports `createMoteJsEslintStack()`: the layer for
-a mote-js host — the bundled template parser for `src/**/*.html`, the mote-js
-attribute order, and `code-sort/script-order` with the `mote-js-component` ladder
-(`src/**/*.client.ts`). The ladder beyond the reactive rung stays the neutral
-canon's job: `module-order` from the `@mote-js` stack keeps ordering everything
-the mote-js mode does not rank, so the two branches complement each other.
+a mote-js host — the template parser shipped by `@mote-js/eslint-plugin` for
+`src/**/*.html`, the mote-js attribute order, and `code-sort/script-order` with the
+`mote-js-component` ladder (`src/**/*.client.ts`). The plugin arrives as a dependency
+of this package; the `minimatch` its template layer matches paths with comes from
+`eslint`. The ladder beyond the reactive rung stays the neutral canon's job:
+`module-order` from the `@mote-js` stack keeps ordering everything the mote-js mode
+does not rank, so the two branches complement each other.
 
 ```js
 import { createMoteJsEslintStack } from 'eslint-plugin-code-sort/mote-js';
