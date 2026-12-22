@@ -32,6 +32,9 @@ export function createMoteJsEslintStack(options: MoteJsStackOptions = {}): Linte
 			// yields a template AST with no TypeScript program, so those type-aware rules cannot run on a
 			// template file and crash in `getParserServices`. Switch them off the way the svelte layer
 			// does, and skip markdown code fences so documentation samples stay illustrative.
+			// `consistent-type-imports` requires type information but is NOT in `disableTypeChecked`
+			// (typescript-eslint categorises it as stylistic, not type-checked), so it is turned off here
+			// explicitly to prevent the same crash on template files.
 			...ts.configs.disableTypeChecked,
 			files: [templateFiles],
 			ignores: ['**/*.md/**'],
@@ -40,6 +43,7 @@ export function createMoteJsEslintStack(options: MoteJsStackOptions = {}): Linte
 			},
 			rules: {
 				...ts.configs.disableTypeChecked.rules,
+				'@typescript-eslint/consistent-type-imports': 'off',
 				'code-sort/template-attributes-order': 'error',
 			},
 		},

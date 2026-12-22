@@ -3,7 +3,10 @@
 ## Prerequisites
 
 - Node `>=24 <25` (see `.nvmrc`)
-- pnpm 11
+- pnpm 12 — the major CI pins in `.github/workflows`; `pnpm renew` keeps the pin in
+  step with the local major
+- `pnpm install` pulls the `@mote-js/conventions` toolchain — the CLI behind `pnpm lint`
+  and its peer set, so `node_modules` is heavier than the shipped package alone
 
 ## Clone and build
 
@@ -12,44 +15,64 @@ pnpm install
 pnpm build
 ```
 
-Published entry is **`build/`** only. After changing `src/`, run `pnpm build` before `pnpm lint` or linking into `site-platform`.
-
-Local **link** (`link:../eslint-plugin-code-sort` on platform) is for development: platform does **not** run the plugin build — maintainers rebuild in this repo.
+`@mote-js/sort-core` comes from the registry, so a clean checkout needs no sibling
+repository. The published entry is **`build/`** only: after changing `src/`, run
+`pnpm build` before `pnpm lint`, because `eslint.config.js` imports the plugin
+from `./build/index.js`.
 
 ## Scripts
 
-| Script          | Purpose                                       |
-| --------------- | --------------------------------------------- |
-| `pnpm lint`     | ESLint → Stylelint → Markdown → Biome → `tsc` |
-| `pnpm lint:fix` | `pnpm lint` with `--fix` / `--write`          |
-| `pnpm test`     | Vitest                                        |
-| `pnpm docs:dev` | Docs site                                     |
-| `pnpm renew`    | Align toolchain with sibling `site-platform`  |
+| Script           | Purpose                                                               |
+| ---------------- | --------------------------------------------------------------------- |
+| `pnpm build`     | `tsc` declarations, then a rolldown ESM bundle into `build/`          |
+| `pnpm lint`      | `conventions lint`: ESLint, Markdown, Biome, typecheck                |
+| `pnpm lint:fix`  | `conventions lint --fix`                                              |
+| `pnpm renew`     | dependencies to latest, tool pins in configs, GitHub Actions versions |
+| `pnpm test`      | Vitest over `tests/**/*.test.ts`                                      |
+| `pnpm typecheck` | `tsc --noEmit -p tsconfig.json`                                       |
 
-## Lint snapshot (`lint/eslint-plugin-dev.js`)
+`pnpm renew` runs `conventions renew --actions` from `@mote-js/conventions`: dependencies to
+their newest release — `.npmrc` keeps the pins exact — then the `$schema` pin in `biome.json`,
+the `minimumReleaseAgeExclude` pins in `pnpm-workspace.yaml`, the pnpm major and the `uses:`
+versions in `.github/workflows`, then an install and a warning pass over the peer ranges.
+`typescript` stays out of the bump: `peerDependencies.typescript` is capped at `<7`. A peer
+that declares a range keeps it — the mirror writes over an exact pin only — and the pnpm major
+moves upward only, so a CI ahead of the local one is reported, not rewritten.
 
-Custom dev rules are a **manual copy** from `site-platform/src/platform/lint/eslint-plugin-site-platform.js` (subset only). Do **not** import `site-platform` from `eslint.config.js`.
+## Lint configuration
 
-When syncing:
+`pnpm lint` runs the `conventions` CLI from `@mote-js/conventions`: ESLint, Stylelint
+(only when a `stylelint.config.js` exists — this repository has none), Markdownlint,
+Biome last, then `pnpm typecheck`. The Markdown rules come from the `./markdownlint`
+config that package ships, so the repository keeps no options file of its own;
+Markdown alone runs through `pnpm exec conventions md-lint`.
 
-1. Copy changed rule bodies into `lint/eslint-plugin-dev.js`.
-2. Note the platform git tag in the commit message.
-3. Keep Estree JSDoc typedefs aligned with the platform source (`checkJs` via `lint/**/*.js` in `tsconfig.json`). Regenerate layout via `tmp/rebuild-eslint-plugin-dev.js` when rules change. ESLint override for `lint/**`: только `no-restricted-syntax` off (default export).
+- `eslint.config.js` — `typescript-eslint` `strictTypeChecked` plus this package's
+  own rules (`code-sort/module-order`, `code-sort/declaration-spacing`). Ignores
+  `build/`, `bin/`, `tmp/` and the root config files.
+- `biome.json` — extends `@mote-js/conventions/biome`: format for JS, JSON and HTML,
+  plus import and key sorting through `assist`; the linter rule groups are off.
+- `nano-staged.js` with `.husky/pre-commit` — Biome and ESLint over staged files.
+- `bin/**` sits outside `tsconfig.json` (`include` covers `src/` and `tests/`), so
+  its JSDoc carries the types and is not type-checked.
 
 ## CodeGraph / Serena
 
-Глобально (как в `site-platform` README):
+Оба MCP-сервера описаны в глобальном `~/.qoder/mcp.json`: `serena` на `~/.qoder/serena-mcp.js`
+и `codegraph`. Qoder берёт MCP-конфиг из каталога настроек, а не из проекта, поэтому репозиторий
+хранит только настройки самих инструментов и не дублирует их регистрацию.
+
+Установка:
 
 ```bash
 npm i -g @colbymchenry/codegraph
 uv tool install -p 3.13 serena-agent
 ```
 
-- `codegraph.json` — whitelist `src/`, `tests/`, `bin/`, `docs-app/` (индекс в `.codegraph/`, gitignore).
-- `.cursor/mcp.json` и `opencode.json` — `codegraph serve --mcp` и Serena через `bin/serena-mcp.js` (не прямой `serena` CLI на Windows).
-- `.serena/project.yml` — `project_name` из `package.json`; локальные каталоги `.serena/cache`, `.serena/memories`, `project.local.yml` в gitignore.
+- `codegraph.json` — `include` покрывает `bin/`, `src/`, `tests/` (индекс в `.codegraph/`, gitignore).
+- `.serena/project.yml` — `project_name` из `package.json`, `language_servers` — `svelte`; локальные каталоги `.serena/cache`, `.serena/memories`, `project.local.yml` в gitignore.
 - Первый индекс: `codegraph init`; дальше авто-sync в MCP-сессии. Ручной `codegraph sync` — только после смены `codegraph.json` или по запросу.
-- MCP-файлы не входят в npm `files` — только для разработки в репо.
+- Настройки инструментов не входят в npm `files` — только для разработки в репо.
 
 ## Agent rules
 

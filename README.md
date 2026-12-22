@@ -90,15 +90,20 @@ Both globs are overridable through the `templateFiles` and `scriptFiles` options
 
 ## Development
 
-The package consumes `@mote-js/sort-core` as a `link:` to a sibling `mote-js`
-checkout, so the engine must be built there first.
+`@mote-js/sort-core` comes from the registry, so a clean checkout needs no sibling
+repository.
 
 ```sh
 pnpm install
 pnpm build      # tsc declarations + rolldown bundle into build/
-pnpm test       # vitest, resolves the engine straight from mote-js sources
-pnpm typecheck
+pnpm lint       # conventions lint: ESLint, Markdown, Biome, typecheck
+pnpm test       # vitest over tests/**/*.test.ts
+pnpm typecheck  # tsc --noEmit
+pnpm renew      # dependencies to latest, tool pins in configs, GitHub Actions
 ```
+
+`eslint.config.js` imports the plugin from the built `./build/index.js`, so run
+`pnpm build` after changing `src/` and before `pnpm lint`. Details: **CONTRIBUTING.md**.
 
 ## License
 

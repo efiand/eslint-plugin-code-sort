@@ -8,7 +8,11 @@ framework sorting rules for ESLint and owns every piece of framework knowledge
 in the lint stack.
 
 - `src/plugin.ts` — plugin surface: rule ids are listed key by key.
-- `src/rules/` — Svelte/mote-js script order, Vue and mote-js template attribute order.
+- `src/version.ts` — plugin name and version literals; `tests/version.test.ts`
+  fails when they drift from `package.json`.
+- `src/rules/` — `declaration-spacing`, `module-order`, `script-order-svelte`,
+  `template-attributes-order`, plus `hygiene/` (`button-explicit-type`,
+  `dom-ref-null`, `no-irregular-whitespace-text`).
 - `src/mote-js/` — mote-js template parser (`mote-js-parser.ts`), attribute groups
   (`mote-js-template-order.ts`), the `mote-js-component` mode (`mote-js-modes.ts`) and the
   `./mote-js` preset stack (`mote-js-stack.ts`).
@@ -43,22 +47,26 @@ Two consequences that have already caused bugs:
   cannot be proven across the boundary. Cast through `unknown` at the call site
   and say why in a comment.
 
-## Chicken-and-egg roadmap
+## Dependency state
 
-`@mote-js/sort-core` is consumed through
-`link:../../../mote-js/packages/sort-core`, so `pnpm install` needs the sibling
-`mote-js` checkout present and built. The publication order is fixed:
+`@mote-js/sort-core` is a registry dependency, pinned exactly in `dependencies`,
+so `pnpm install` and CI need no sibling `mote-js` checkout. The sibling `mote-js`
+container consumes this package from the registry as well (`eslint-plugin-code-sort`
+in its `devDependencies`). Self-linting is live at the repo root and runs through the
+`@mote-js/conventions` CLI: `pnpm lint` is `conventions lint` — ESLint, Markdownlint,
+Biome last, then typecheck; `biome.json` extends `@mote-js/conventions/biome`; the
+Markdown rules come from the config that package ships. CI runs `pnpm build`,
+`pnpm lint`, `pnpm test`; husky with `nano-staged.js` covers staged files.
 
-1. Publish `@mote-js/sort-core` from `mote-js`.
-2. Switch this manifest's dependency to a registry range and publish this package
-   with no lint tooling attached. `publish-npm.yml` blocks a publish while any
-   dependency uses a local protocol.
-3. Adopt `eslint-plugin-code-sort` inside `mote-js` and configure its tooling.
-4. Restore self-linting: `eslint.config.js`, `biome.json`, `stylelint.config.js`,
-   `nano-staged.js` wait in `tmp/parked-lint/` until `@mote-js/conventions` is
-   published, then come back as devDependencies and re-enter CI.
-5. Release a couple of versions where both repositories reference each other's
-   mature registry copies.
+The gate that remains: `publish-npm.yml` blocks a publish while any dependency
+uses a local protocol.
+
+Versions pin exactly: `.npmrc` carries `save-exact=true`, so a bump writes a bare version
+and `conventions renew` keeps the manifest in that shape.
+
+CI installs pnpm through `pnpm/action-setup` with an explicit major. `conventions renew`
+raises that major to the locally installed one and never lowers it, so CI runs the same
+pnpm that wrote the lockfile.
 
 ## Code style
 
@@ -80,9 +88,9 @@ Two consequences that have already caused bugs:
 ## Testing
 
 Vitest, `tests/*.test.ts` at the repo root — ESLint `RuleTester` cases plus
-surface assertions on the plugin object. `pnpm test` resolves `@mote-js/sort-core`
-through a `vitest.config.js` alias onto `mote-js` sources, so no engine build is
-needed to run tests. `describe` / `it` titles in Russian.
+surface assertions on the plugin object. The engine resolves from the installed
+`@mote-js/sort-core`; `vitest.config.js` carries no alias. `describe` / `it`
+titles in Russian.
 
 ## Workflow
 

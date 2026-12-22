@@ -1,2 +1,4 @@
 minimumReleaseAgeExclude:
   - "@mote-js/sort-core@0.2.0"
+  - "eslint-plugin-jsdoc@65.9.2"
+  - "globals@17.15.1"

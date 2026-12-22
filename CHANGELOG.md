@@ -3,6 +3,20 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versions follow [SemVer](https://semver.org/).
 
+## [0.4.1] - 2026-12-22
+
+### Changed
+
+- `pnpm renew` raises dependencies and tool pins through `conventions renew --actions` from
+  `@mote-js/conventions`; peer ranges survive the run and the pnpm major moves upward only.
+
+### Fixed
+
+- `createMoteJsEslintStack()` now turns off `@typescript-eslint/consistent-type-imports` explicitly
+  on template files. The rule requires type information but is not covered by
+  `ts.configs.disableTypeChecked` (typescript-eslint categorises it as stylistic, not type-checked),
+  so it crashed with `getParserServices` on `.html` files that use the mote-js parser.
+
 ## [0.4.0] - 2026-12-21
 
 ### Breaking changes

@@ -5,21 +5,31 @@
 	},
 	"description": "ESLint plugin with sorting and hygiene rules: plain TS module order, framework script order (Svelte, Vue, mote-js), Vue/mote-js template attribute ordering and svelte hygiene, built on @mote-js/sort-core.",
 	"devDependencies": {
-		"@biomejs/biome": "2.6.10",
-		"@types/estree": "1.0.10",
-		"@types/node": "26.6.6",
-		"@typescript-eslint/utils": "8.72.2",
-		"eslint": "10.15.0",
+		"@biomejs/biome": "2.6.11",
+		"@eslint/js": "10.0.1",
+		"@eslint/markdown": "8.0.3",
+		"@mote-js/conventions": "0.2.0",
+		"@mote-js/eslint-plugin": "0.2.0",
+		"@types/estree": "1.0.11",
+		"@types/node": "26.6.12",
+		"@typescript-eslint/utils": "8.76.0",
+		"eslint": "10.17.0",
+		"eslint-plugin-jsdoc": "65.9.2",
+		"eslint-plugin-perfectionist": "5.14.0",
 		"eslint-plugin-svelte": "3.24.1",
+		"eslint-plugin-unicorn": "79.0.0",
+		"eslint-plugin-unused-imports": "4.4.1",
+		"globals": "17.15.1",
 		"husky": "9.1.7",
 		"nano-staged": "1.0.2",
-		"rolldown": "1.3.2",
-		"svelte": "5.57.3",
-		"svelte-eslint-parser": "1.10.1",
+		"rolldown": "1.5.1",
+		"stylelint": "18.2.0",
+		"svelte": "5.63.0",
+		"svelte-eslint-parser": "1.13.0",
 		"typescript": "6.0.3",
-		"typescript-eslint": "8.72.2",
-		"vitest": "5.1.0",
-		"vue-eslint-parser": "10.4.2"
+		"typescript-eslint": "8.76.0",
+		"vitest": "5.1.2",
+		"vue-eslint-parser": "10.5.1"
 	},
 	"engines": {
 		"node": ">=24 <25"
@@ -77,13 +87,14 @@
 	},
 	"scripts": {
 		"build": "node ./bin/build.js",
-		"lint": "biome check . && eslint .",
-		"lint:fix": "biome check --write . && eslint . --fix",
+		"lint": "conventions lint",
+		"lint:fix": "conventions lint --fix",
 		"prepare": "husky",
 		"prepublishOnly": "pnpm build",
+		"renew": "conventions renew --actions",
 		"test": "vitest run",
 		"typecheck": "tsc --noEmit -p tsconfig.json"
 	},
 	"type": "module",
-	"version": "0.4.0"
+	"version": "0.4.1"
 }

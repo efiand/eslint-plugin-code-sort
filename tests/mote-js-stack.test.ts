@@ -22,6 +22,9 @@ describe('createMoteJsEslintStack', () => {
 		expect(block?.ignores).toEqual(['**/*.md/**']);
 		// The mote-js parser yields no TypeScript program, so a strictTypeChecked rule must not run here.
 		expect(block?.rules?.['@typescript-eslint/await-thenable']).toBe('off');
+		// `consistent-type-imports` requires type information but is NOT in `disableTypeChecked`
+		// (typescript-eslint categorises it as stylistic), so it must be turned off explicitly.
+		expect(block?.rules?.['@typescript-eslint/consistent-type-imports']).toBe('off');
 	});
 
 	it('enables code-sort/script-order with the mote-js-component ladder', () => {

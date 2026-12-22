@@ -4,6 +4,6 @@
  */
 const CODE_SORT_PLUGIN_NAME = 'eslint-plugin-code-sort';
 
-const CODE_SORT_PLUGIN_VERSION = '0.4.0';
+const CODE_SORT_PLUGIN_VERSION = '0.4.1';
 
 export { CODE_SORT_PLUGIN_NAME, CODE_SORT_PLUGIN_VERSION };
