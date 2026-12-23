@@ -7,6 +7,9 @@
   step with the local major
 - `pnpm install` pulls the `@mote-js/conventions` toolchain — the CLI behind `pnpm lint`
   and its peer set, so `node_modules` is heavier than the shipped package alone
+- `pnpm-workspace.yaml` disables pnpm's release-age window (`minimumReleaseAge: 0`): a package
+  published minutes ago has to install today, and the exact pins plus the CI publish gate carry
+  the supply-chain control here
 
 ## Clone and build
 
@@ -34,11 +37,11 @@ from `./build/index.js`.
 
 `pnpm renew` runs `conventions renew --actions` from `@mote-js/conventions`: dependencies to
 their newest release — `.npmrc` keeps the pins exact — then the `$schema` pin in `biome.json`,
-the `minimumReleaseAgeExclude` pins in `pnpm-workspace.yaml`, the pnpm major and the `uses:`
-versions in `.github/workflows`, then an install and a warning pass over the peer ranges.
-`typescript` stays out of the bump: `peerDependencies.typescript` is capped at `<7`. A peer
-that declares a range keeps it — the mirror writes over an exact pin only — and the pnpm major
-moves upward only, so a CI ahead of the local one is reported, not rewritten.
+the pnpm major and the `uses:` versions in `.github/workflows`, then an install and a warning
+pass over the peer ranges. `typescript` stays out of the bump: `peerDependencies.typescript`
+is capped at `<7`. A peer that declares a range keeps it — the mirror writes over an exact pin
+only — and the pnpm major moves upward only, so a CI ahead of the local one is reported, not
+rewritten.
 
 ## Lint configuration
 
