@@ -1,6 +1,6 @@
 {
 	"dependencies": {
-		"@mote-js/eslint-plugin": "0.5.0",
+		"@mote-js/eslint-plugin": "0.6.0",
 		"@mote-js/sort-core": "0.2.1"
 	},
 	"description": "ESLint plugin with sorting and hygiene rules: plain TS module order, framework script order (Svelte, Vue, mote-js), Vue/mote-js template attribute ordering and svelte hygiene, built on @mote-js/sort-core and @mote-js/eslint-plugin.",
@@ -8,7 +8,7 @@
 		"@biomejs/biome": "2.6.12",
 		"@eslint/js": "10.0.1",
 		"@eslint/markdown": "9.1.0",
-		"@mote-js/conventions": "0.5.2",
+		"@mote-js/conventions": "0.5.3",
 		"@types/estree": "1.0.11",
 		"@types/node": "26.6.12",
 		"@typescript-eslint/utils": "8.77.0",
@@ -92,7 +92,7 @@
 		"lint": "conventions lint",
 		"lint:fix": "conventions lint --fix",
 		"pages": "conventions build-pages",
-		"prepare": "conventions setup-agents && conventions setup-nvmrc && conventions setup-vscode && husky",
+		"prepare": "conventions setup-agents && conventions setup-hooks && conventions setup-nvmrc && conventions setup-vscode && husky",
 		"prepublishOnly": "pnpm build",
 		"renew": "conventions renew --actions",
 		"test": "vitest run",
@@ -102,5 +102,5 @@
 		"description": "ESLint sorting rules for plain TS/JS modules and framework code blocks"
 	},
 	"type": "module",
-	"version": "0.5.1"
+	"version": "0.5.2"
 }

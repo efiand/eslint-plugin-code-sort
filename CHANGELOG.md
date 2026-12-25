@@ -3,6 +3,23 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versions follow [SemVer](https://semver.org/).
 
+## [0.5.2] - 2026-12-25
+
+### Changed
+
+- `@mote-js/eslint-plugin` moves to 0.6.0 and `@mote-js/conventions` to 0.5.3, with no source change in this
+  repository. The boolean attribute dictionary lives in the plugin, and `mote-js-template-order.ts` imports it
+  rather than mirroring it, so the pin alone decides attribute order: 0.5.1 pinned `@mote-js/eslint-plugin`
+  0.5.0, where the list stopped at nineteen names, and a host running this release sorts `inert`, `playsinline`
+  and `itemscope` among the boolean attributes instead of among the rest. The plugin release also narrows
+  `mote/boolean-flag-naming` to the question verbs the canon documents, so this repository's own boolean names
+  are where a finding can appear first.
+- `scripts.prepare` runs `conventions setup-hooks` next to `setup-agents`. The command became worth keeping in a
+  lifecycle script with 0.5.3: it reads the repository before writing to it, answers
+  `skip .husky/pre-commit (already present)` in this one, and converges a checkout still holding the
+  `npx nano-staged` form on the next install. On 0.5.2 it repeated its wiring advice on every install and
+  scaffolded a hook into repositories that never wired husky.
+
 ## [0.5.1] - 2026-12-25
 
 ### Fixed
