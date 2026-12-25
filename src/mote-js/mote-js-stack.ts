@@ -54,9 +54,13 @@ export function createMoteJsEslintStack(options: MoteJsStackOptions = {}): Linte
 			// have returned. `strictTypeChecked` sets `only-throw-error` bare, so the framework's own contract reads
 			// as a finding. SvelteKit avoids the question by typing `redirect()` as `never` — a signature mote-js
 			// cannot copy, because its `redirect()` really does return and `return redirect('/')` is valid too — so
-			// the layer allows the type instead. Global on purpose: server modules, framework sources and tests all
-			// throw answers. This block stays above the template one: a later global block would re-enable
-			// `only-throw-error` for `*.html`, where `disableTypeChecked` has to keep it off.
+			// the layer allows the type instead. Broad on purpose, over typed sources rather than over every file:
+			// server modules, framework sources and tests all throw answers, and a host's config layer cannot tell
+			// them apart. The three names below are the TypeScript shapes a conventions host reads with no project —
+			// a declaration file, a config file, a Markdown fence — and a type-aware rule reaching one of them does not
+			// report a finding, it aborts the entire run (`Error while loading rule … requires type information`).
+			files: ['**/*.ts'],
+			ignores: ['**/*.d.ts', '**/*.config.ts', '**/*.md/**'],
 			rules: {
 				'@typescript-eslint/only-throw-error': ['error', { allow: ['Response'] }],
 			},

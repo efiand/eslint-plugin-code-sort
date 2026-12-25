@@ -28,8 +28,8 @@ importers:
         specifier: 9.1.0
         version: 9.1.0
       '@mote-js/conventions':
-        specifier: 0.5.1
-        version: 0.5.1(9e1e4cbc3544205bfc1e0bfeab7b6c52)
+        specifier: 0.5.2
+        version: 0.5.2(733da1657722d48228544b0ca29d26df)
       '@types/estree':
         specifier: 1.0.11
         version: 1.0.11
@@ -43,8 +43,8 @@ importers:
         specifier: 10.17.0
         version: 10.17.0
       eslint-plugin-jsdoc:
-        specifier: 65.10.0
-        version: 65.10.0(eslint@10.17.0)(typescript@6.0.3)
+        specifier: 65.10.1
+        version: 65.10.1(eslint@10.17.0)(typescript@6.0.3)
       eslint-plugin-perfectionist:
         specifier: 5.14.0
         version: 5.14.0(eslint@10.17.0)(typescript@6.0.3)
@@ -337,14 +337,14 @@ packages:
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
 
-  '@mote-js/conventions@0.5.1':
-    resolution: {integrity: sha512-/Htd0VGVC17qlyoVLOYp86I3MZe+1AtKrIC+ZdGl/WIGeBRFt+2zsRPs7kgGiO1tmT8YwLr0v1J4OsBdElTuPg==}
+  '@mote-js/conventions@0.5.2':
+    resolution: {integrity: sha512-/y3biIzEzx7BuyGtLYA1O983j2PU3cXpjSg116j9sK9KxqHsVIqNrK5mrcMZIc6rngQseWdW6G0ugVhSGnQhwA==}
     hasBin: true
     peerDependencies:
       '@biomejs/biome': '>=2.0.0 <3'
       '@eslint/js': ^10.0.0
       '@eslint/markdown': ^8.0.0 || ^9.0.0
-      '@mote-js/eslint-plugin': '*'
+      '@mote-js/eslint-plugin': '>=0.5.0 <1'
       eslint: '>=10.14.0 <11.0.0'
       eslint-plugin-jsdoc: ^65.0.0
       eslint-plugin-perfectionist: ^5.0.0
@@ -361,15 +361,6 @@ packages:
       typescript:
         optional: true
 
-  '@mote-js/eslint-plugin@0.4.0':
-    resolution: {integrity: sha512-EiFxGPsNOezAYYELwhI3YtlnIzVg83LIMcZTFgt7z3czd1DF35M3D6oEkq5bIZeIn4epOYVz6hjW3CbaPFYFrw==}
-    peerDependencies:
-      '@typescript-eslint/utils': '>=8.0.0 <9'
-      eslint: '>=10.14.0 <11.0.0'
-      minimatch: '>=11.0.0 <12'
-      typescript: '>=5.4.0 <7'
-      typescript-eslint: '>=8.0.0 <9'
-
   '@mote-js/eslint-plugin@0.5.0':
     resolution: {integrity: sha512-sXEs0hUjNfhImep5uGUTYA3Yq4WtyNPdF/b1e/+tN0HQftqfnWTaTXjrllSc0wgtJv7AMOcmWwmRgjXV7s/zyA==}
     peerDependencies:
@@ -378,13 +369,6 @@ packages:
       minimatch: '>=11.0.0 <12'
       typescript: '>=5.4.0 <7'
       typescript-eslint: '>=8.0.0 <9'
-
-  '@mote-js/sort-core@0.2.0':
-    resolution: {integrity: sha512-qzgh1KAibFCehfXzsaAxqHJ4WTGT1+/wuaNmMbSvaTCBQFIgfUKar0SlfgBR263dk1jQ20Qh1PmSqPCb4oVskQ==}
-    peerDependencies:
-      '@typescript-eslint/utils': '>=8.0.0 <9'
-      eslint: '>=10.14.0 <11.0.0'
-      typescript: '>=5.4.0 <7'
 
   '@mote-js/sort-core@0.2.1':
     resolution: {integrity: sha512-MaTPdmdVnXvkgrhu+BkDeDPWzPRXQjFS819LIjN40ntENBKtXhc0iwdWTTpvGVH+kl382yKyNOYG2A7ctXtobA==}
@@ -961,8 +945,8 @@ packages:
     resolution: {integrity: sha512-/veY75JbMK4j1yjvuUxuVsiS/hr/4iHs9FTT6cgTexxdE0Ly/glccBAkloH/DofkjRbZU3bnoj38mOmhkZ0lHw==}
     engines: {node: '>=12'}
 
-  eslint-plugin-code-sort@0.4.4:
-    resolution: {integrity: sha512-wb+5p3621VBe0HdMwldj2Q4EpKiefUMkZNgIyUicANjHQL/QUEtBP5IHWAtfQ+Ul9W/OH24uxz47uRA89ObYEQ==}
+  eslint-plugin-code-sort@0.5.0:
+    resolution: {integrity: sha512-4kH3F5L3lke93fuVLXhJ3dA+nYYwqslV/tgOFoznivLl1Q2lMmhjCLuyWcZofBJcQvWfXlUMEuwy+WotgNlBPA==}
     engines: {node: '>=24 <25'}
     peerDependencies:
       '@typescript-eslint/utils': '>=8.0.0 <9'
@@ -984,8 +968,8 @@ packages:
       vue-eslint-parser:
         optional: true
 
-  eslint-plugin-jsdoc@65.10.0:
-    resolution: {integrity: sha512-CEGnPSN02ha5Tk9Bd837e7C8d8lEVERp4N2bqCx7i8luFeh/76DP+LPl5T+vMTR4LGYyjs5ICUyhm6E+jyXTTg==}
+  eslint-plugin-jsdoc@65.10.1:
+    resolution: {integrity: sha512-TY1FkiehbH2maB8StpgrJKPpdKADp2HBkIMoH/CM8RU0w/u/ZzlBoXJOKE/uSMNBnbMy0hPUvMudB1ehkke+ew==}
     engines: {node: ^22.22.2 || >=24.15.0}
     peerDependencies:
       eslint: ^7.0.0 || ^8.0.0 || ^9.0.0 || ^10.0.0
@@ -2277,7 +2261,7 @@ snapshots:
 
   '@keyv/serialize@1.1.1': {}
 
-  '@mote-js/conventions@0.5.1(9e1e4cbc3544205bfc1e0bfeab7b6c52)':
+  '@mote-js/conventions@0.5.2(733da1657722d48228544b0ca29d26df)':
     dependencies:
       '@biomejs/biome': 2.6.12
       '@eslint/js': 10.0.1(eslint@10.17.0)
@@ -2286,8 +2270,8 @@ snapshots:
       '@mote-js/sort-core': 0.2.1(@typescript-eslint/utils@8.77.0(eslint@10.17.0)(typescript@6.0.3))(eslint@10.17.0)(typescript@6.0.3)
       '@mote-js/stylelint-plugin': 0.2.1(stylelint@18.3.0)
       eslint: 10.17.0
-      eslint-plugin-code-sort: 0.4.4(@typescript-eslint/utils@8.77.0(eslint@10.17.0)(typescript@6.0.3))(eslint-plugin-svelte@3.24.1(eslint@10.17.0)(svelte@5.63.0(@typescript-eslint/types@8.77.0)))(eslint@10.17.0)(minimatch@11.0.23)(svelte-eslint-parser@1.13.0(svelte@5.63.0(@typescript-eslint/types@8.77.0)))(typescript-eslint@8.77.0(eslint@10.17.0)(typescript@6.0.3))(typescript@6.0.3)(vue-eslint-parser@10.5.1(eslint@10.17.0))
-      eslint-plugin-jsdoc: 65.10.0(eslint@10.17.0)(typescript@6.0.3)
+      eslint-plugin-code-sort: 0.5.0(@typescript-eslint/utils@8.77.0(eslint@10.17.0)(typescript@6.0.3))(eslint-plugin-svelte@3.24.1(eslint@10.17.0)(svelte@5.63.0(@typescript-eslint/types@8.77.0)))(eslint@10.17.0)(minimatch@11.0.23)(svelte-eslint-parser@1.13.0(svelte@5.63.0(@typescript-eslint/types@8.77.0)))(typescript-eslint@8.77.0(eslint@10.17.0)(typescript@6.0.3))(typescript@6.0.3)(vue-eslint-parser@10.5.1(eslint@10.17.0))
+      eslint-plugin-jsdoc: 65.10.1(eslint@10.17.0)(typescript@6.0.3)
       eslint-plugin-perfectionist: 5.14.0(eslint@10.17.0)(typescript@6.0.3)
       eslint-plugin-unicorn: 81.0.2(eslint@10.17.0)(typescript@6.0.3)
       eslint-plugin-unused-imports: 4.4.1(@typescript-eslint/eslint-plugin@8.77.0(@typescript-eslint/parser@8.77.0(eslint@10.17.0)(typescript@6.0.3))(eslint@10.17.0)(typescript@6.0.3))(eslint@10.17.0)
@@ -2307,15 +2291,6 @@ snapshots:
       - svelte-eslint-parser
       - vue-eslint-parser
 
-  '@mote-js/eslint-plugin@0.4.0(@typescript-eslint/utils@8.77.0(eslint@10.17.0)(typescript@6.0.3))(eslint@10.17.0)(minimatch@11.0.23)(typescript-eslint@8.77.0(eslint@10.17.0)(typescript@6.0.3))(typescript@6.0.3)':
-    dependencies:
-      '@typescript-eslint/utils': 8.77.0(eslint@10.17.0)(typescript@6.0.3)
-      eslint: 10.17.0
-      htmlparser2: 12.0.0
-      minimatch: 11.0.23
-      typescript: 6.0.3
-      typescript-eslint: 8.77.0(eslint@10.17.0)(typescript@6.0.3)
-
   '@mote-js/eslint-plugin@0.5.0(@typescript-eslint/utils@8.77.0(eslint@10.17.0)(typescript@6.0.3))(eslint@10.17.0)(minimatch@11.0.23)(typescript-eslint@8.77.0(eslint@10.17.0)(typescript@6.0.3))(typescript@6.0.3)':
     dependencies:
       '@typescript-eslint/utils': 8.77.0(eslint@10.17.0)(typescript@6.0.3)
@@ -2324,12 +2299,6 @@ snapshots:
       minimatch: 11.0.23
       typescript: 6.0.3
       typescript-eslint: 8.77.0(eslint@10.17.0)(typescript@6.0.3)
-
-  '@mote-js/sort-core@0.2.0(@typescript-eslint/utils@8.77.0(eslint@10.17.0)(typescript@6.0.3))(eslint@10.17.0)(typescript@6.0.3)':
-    dependencies:
-      '@typescript-eslint/utils': 8.77.0(eslint@10.17.0)(typescript@6.0.3)
-      eslint: 10.17.0
-      typescript: 6.0.3
 
   '@mote-js/sort-core@0.2.1(@typescript-eslint/utils@8.77.0(eslint@10.17.0)(typescript@6.0.3))(eslint@10.17.0)(typescript@6.0.3)':
     dependencies:
@@ -2781,10 +2750,10 @@ snapshots:
 
   escape-string-regexp@5.0.0: {}
 
-  eslint-plugin-code-sort@0.4.4(@typescript-eslint/utils@8.77.0(eslint@10.17.0)(typescript@6.0.3))(eslint-plugin-svelte@3.24.1(eslint@10.17.0)(svelte@5.63.0(@typescript-eslint/types@8.77.0)))(eslint@10.17.0)(minimatch@11.0.23)(svelte-eslint-parser@1.13.0(svelte@5.63.0(@typescript-eslint/types@8.77.0)))(typescript-eslint@8.77.0(eslint@10.17.0)(typescript@6.0.3))(typescript@6.0.3)(vue-eslint-parser@10.5.1(eslint@10.17.0)):
+  eslint-plugin-code-sort@0.5.0(@typescript-eslint/utils@8.77.0(eslint@10.17.0)(typescript@6.0.3))(eslint-plugin-svelte@3.24.1(eslint@10.17.0)(svelte@5.63.0(@typescript-eslint/types@8.77.0)))(eslint@10.17.0)(minimatch@11.0.23)(svelte-eslint-parser@1.13.0(svelte@5.63.0(@typescript-eslint/types@8.77.0)))(typescript-eslint@8.77.0(eslint@10.17.0)(typescript@6.0.3))(typescript@6.0.3)(vue-eslint-parser@10.5.1(eslint@10.17.0)):
     dependencies:
-      '@mote-js/eslint-plugin': 0.4.0(@typescript-eslint/utils@8.77.0(eslint@10.17.0)(typescript@6.0.3))(eslint@10.17.0)(minimatch@11.0.23)(typescript-eslint@8.77.0(eslint@10.17.0)(typescript@6.0.3))(typescript@6.0.3)
-      '@mote-js/sort-core': 0.2.0(@typescript-eslint/utils@8.77.0(eslint@10.17.0)(typescript@6.0.3))(eslint@10.17.0)(typescript@6.0.3)
+      '@mote-js/eslint-plugin': 0.5.0(@typescript-eslint/utils@8.77.0(eslint@10.17.0)(typescript@6.0.3))(eslint@10.17.0)(minimatch@11.0.23)(typescript-eslint@8.77.0(eslint@10.17.0)(typescript@6.0.3))(typescript@6.0.3)
+      '@mote-js/sort-core': 0.2.1(@typescript-eslint/utils@8.77.0(eslint@10.17.0)(typescript@6.0.3))(eslint@10.17.0)(typescript@6.0.3)
       '@typescript-eslint/utils': 8.77.0(eslint@10.17.0)(typescript@6.0.3)
       eslint: 10.17.0
       minimatch: 11.0.23
@@ -2795,7 +2764,7 @@ snapshots:
       svelte-eslint-parser: 1.13.0(svelte@5.63.0(@typescript-eslint/types@8.77.0))
       vue-eslint-parser: 10.5.1(eslint@10.17.0)
 
-  eslint-plugin-jsdoc@65.10.0(eslint@10.17.0)(typescript@6.0.3):
+  eslint-plugin-jsdoc@65.10.1(eslint@10.17.0)(typescript@6.0.3):
     dependencies:
       '@es-joy/escodegen': 5.0.1
       '@es-joy/jsdoccomment': 1.2.14

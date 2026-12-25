@@ -39,19 +39,18 @@ describe('createMoteJsEslintStack', () => {
 		expect(block?.files).toEqual(['src/**/*.client.ts']);
 	});
 
-	it('allows a thrown Response, the way a mote handler answers a redirect', () => {
+	it('allows a thrown Response over typed sources, never over a projectless file', () => {
 		const stack = createMoteJsEslintStack();
-		const globalIndex = stack.findIndex(
-			(entry) => entry.files === undefined && entry.rules?.['@typescript-eslint/only-throw-error'] !== undefined,
-		);
-		const templateIndex = stack.findIndex((entry) => entry.languageOptions?.parser !== undefined);
-		const allowance = stack[globalIndex]?.rules?.['@typescript-eslint/only-throw-error'];
+		const allowance = stack.find((entry) => entry.rules?.['@typescript-eslint/only-throw-error'] !== undefined);
+		expect(allowance?.rules?.['@typescript-eslint/only-throw-error']).toEqual(['error', { allow: ['Response'] }]);
 		// Not scoped to a module part: framework sources and tests throw answers too.
-		expect(allowance).toEqual(['error', { allow: ['Response'] }]);
-		// The template block has to stay later in the array: a mote-js template parses without a TypeScript
-		// program, so a global block must not switch a type-aware rule back on for it.
-		expect(stack[templateIndex]?.rules?.['@typescript-eslint/only-throw-error']).toBe('off');
-		expect(globalIndex).toBeLessThan(templateIndex);
+		expect(allowance?.files).toEqual(['**/*.ts']);
+		// The rule reads a TypeScript program, and a type-aware rule on a file the project never resolves aborts
+		// the whole run instead of reporting one file — so the allowance names the projectless shapes out.
+		expect(allowance?.ignores).toEqual(['**/*.d.ts', '**/*.config.ts', '**/*.md/**']);
+		// A mote-js template parses without a program: the template block keeps its own `off`.
+		const templateBlock = stack.find((entry) => entry.languageOptions?.parser !== undefined);
+		expect(templateBlock?.rules?.['@typescript-eslint/only-throw-error']).toBe('off');
 		// The caller's extras stay last, so a host can still narrow the allowance back down.
 		const narrowed = createMoteJsEslintStack({ rules: { '@typescript-eslint/only-throw-error': 'error' } });
 		expect(narrowed.at(-1)?.rules?.['@typescript-eslint/only-throw-error']).toBe('error');

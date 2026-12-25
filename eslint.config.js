@@ -11,12 +11,7 @@ import plugin from './dist/index.js';
 // рабочее дерево, но отдельным блоком его не добавить: ESLint 10 запрещает одному ключу плагина два разных
 // объекта (`Cannot redefine plugin` в `flat-config-schema.js`), и из-за этого падает вся конфигурация.
 // Поэтому реестровая копия подменяется собранным `dist/index.js` внутри самого стека: регистрация остаётся
-// единственной, только её экземпляром. Тот же своп закреплён за стеком и живёт у него в опции `plugins`;
-// `.map` здесь ровно на то время, пока в devDependency установлен `@mote-js/conventions` без этой опции,
-// и сворачивается в `createRecommendedEslintStack({ plugins: { 'code-sort': plugin } })`.
-const stack = createRecommendedEslintStack().map((config) =>
-	config.plugins?.['code-sort'] ? { ...config, plugins: { ...config.plugins, 'code-sort': plugin } } : config,
-);
-
+// единственной, только её экземпляром. Опцию `plugins` стек знает с `@mote-js/conventions` 0.5.1 — тот же
+// своп закреплён за ним, и в конфиге репозитория не остаётся ничего, кроме вызова.
 /** @type {import('eslint').Linter.Config[]} */
-export default stack;
+export default [...createRecommendedEslintStack({ plugins: { 'code-sort': plugin } })];

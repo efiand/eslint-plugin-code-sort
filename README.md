@@ -86,7 +86,10 @@ of this package; the `minimatch` its template layer matches paths with comes fro
 does not rank, so the two branches complement each other. The layer also allows a
 thrown `Response` (`@typescript-eslint/only-throw-error`), because that is how a mote
 handler answers a redirect, a 401 and a 404 — the exception belongs to the framework
-contract, not to each host config. So does the component module's `export default
+contract, not to each host config. It states it over `**/*.ts` and names the
+projectless shapes out (`**/*.d.ts`, `**/*.config.ts`, Markdown fences): a type-aware
+rule reaching a file with no TypeScript program aborts the entire run instead of
+reporting one file. So does the component module's `export default
 { props, … }`: the layer grants it to `mote/no-default-export` over its own script
 glob, so the two bans that used to ride in the same `no-restricted-syntax` entry — an
 inline `export const` and a top-level arrow — stay in force inside those very files.

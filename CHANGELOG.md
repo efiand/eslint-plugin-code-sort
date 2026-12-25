@@ -3,6 +3,24 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versions follow [SemVer](https://semver.org/).
 
+## [0.5.1] - 2026-12-25
+
+### Fixed
+
+- `createMoteJsEslintStack()` states the thrown-`Response` allowance over `**/*.ts` and names the projectless
+  shapes out — `**/*.d.ts`, `**/*.config.ts` and the virtual file behind a Markdown fence. The block carried no
+  `files`, so it reached every file of the host: a type-aware rule on a file with no TypeScript program is not a
+  finding but a fatal error, and ESLint aborts the entire run with `Error while loading rule
+  '@typescript-eslint/only-throw-error': You have used a rule which requires type information` — which is what a
+  host reading `eslint.config.js` or a documentation fence through `@mote-js/conventions`, deliberately without
+  `projectService`, hit. A host still closes its array with `createUntypedTailLayer()` — exported by
+  `@mote-js/conventions` 0.5.2 — the general net for any typed rule a foreign config enables, but the layer no
+  longer hands it a crash of its own.
+- The allowance covers TypeScript only. A mote handler is a TypeScript module, and widening the block to the
+  JavaScript shapes meant restating the file kinds a host reads without a project — a config file, a build script
+  — which belong to the composing stack rather than to this one. A plain-JS host that throws an answer states the
+  rule option itself.
+
 ## [0.5.0] - 2026-12-24
 
 ### Breaking changes

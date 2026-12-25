@@ -8,12 +8,12 @@
 		"@biomejs/biome": "2.6.12",
 		"@eslint/js": "10.0.1",
 		"@eslint/markdown": "9.1.0",
-		"@mote-js/conventions": "0.5.1",
+		"@mote-js/conventions": "0.5.2",
 		"@types/estree": "1.0.11",
 		"@types/node": "26.6.12",
 		"@typescript-eslint/utils": "8.77.0",
 		"eslint": "10.17.0",
-		"eslint-plugin-jsdoc": "65.10.0",
+		"eslint-plugin-jsdoc": "65.10.1",
 		"eslint-plugin-perfectionist": "5.14.0",
 		"eslint-plugin-svelte": "3.24.1",
 		"eslint-plugin-unicorn": "81.0.2",
@@ -102,5 +102,5 @@
 		"description": "ESLint sorting rules for plain TS/JS modules and framework code blocks"
 	},
 	"type": "module",
-	"version": "0.5.0"
+	"version": "0.5.1"
 }
