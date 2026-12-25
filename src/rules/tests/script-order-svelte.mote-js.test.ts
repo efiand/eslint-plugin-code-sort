@@ -2,7 +2,7 @@ import { RuleTester } from 'eslint';
 import { parser } from 'typescript-eslint';
 import { describe, it } from 'vitest';
 
-import { svelteScriptOrderRule } from '../src/rules/script-order-svelte.js';
+import { svelteScriptOrderRule } from '../script-order-svelte.js';
 
 const ruleTester = new RuleTester({
 	languageOptions: {

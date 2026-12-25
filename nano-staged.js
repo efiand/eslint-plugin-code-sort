@@ -1,5 +1,6 @@
+import { NANO_STAGED_PRESET } from '@mote-js/conventions/nanostaged';
+
 /** @type {import('nano-staged').Configuration} */
 export default {
-	'*.{js,mjs,ts}': ['biome check --write', 'eslint --fix'],
-	'*.json': ['biome check --write'],
+	...NANO_STAGED_PRESET,
 };

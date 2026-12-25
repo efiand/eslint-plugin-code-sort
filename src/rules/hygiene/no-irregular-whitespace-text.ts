@@ -2,21 +2,22 @@ import type { Rule } from 'eslint';
 import type { Node } from 'estree';
 
 type SvelteTextLike = {
-	value?: string;
 	type?: string;
+	value?: string;
 };
 
 /**
  * Core `no-irregular-whitespace` set minus NBSP (U+00A0): NBSP is the sanctioned
  * literal for Russian typography in template text and must not be flagged.
  */
+// eslint-disable-next-line no-control-regex -- U+000B is the character this rule looks for; the control code is the target, not a typo.
 const IRREGULAR_WHITESPACE_PATTERN = /[\u000B\u0085\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000\uFEFF]/gu;
 
 /** Position of an occurrence inside the text node, relative to its own start. */
 function resolvePosition(node: Node & SvelteTextLike, offset: number): { column: number; line: number } {
 	const start = node.loc?.start ?? { column: 0, line: 0 };
 	const text = node.value ?? '';
-	let line = start.line;
+	let { line } = start;
 	let column = start.column + offset;
 	for (let index = 0; index < offset; index += 1) {
 		if (text[index] === '\n') {

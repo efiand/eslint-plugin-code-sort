@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import plugin from '../src/plugin.js';
-import { createSvelteSortAttributesConfig } from '../src/svelte-sort-attributes.js';
+import { plugin } from '../plugin.js';
+import { createSvelteSortAttributesConfig } from '../svelte-sort-attributes.js';
 
 describe('eslint-plugin-code-sort', () => {
 	it('exposes svelte/vue sorting rules', () => {

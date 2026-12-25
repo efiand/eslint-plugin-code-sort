@@ -1,9 +1,0 @@
-{
-	// markdownlint для репозитория: базовый набор и базовые исключения приносит
-	// `@mote-js/conventions` (`conventions md-lint` передаёт их как `--config` и
-	// `#`-аргументы); здесь только то, чем сортировщик дополняет базис.
-	// `dist/` — генерируемый исходник GitHub Pages (README, CHANGELOG и Jekyll
-	// front matter из `_config.yml`), а не контент репозитория: линт по нему
-	// дублировал бы корневые файлы и ловил ложный MD025 на front matter.
-	"ignores": ["dist/**"]
-}

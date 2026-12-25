@@ -83,7 +83,13 @@ a mote-js host — the template parser shipped by `@mote-js/eslint-plugin` for
 of this package; the `minimatch` its template layer matches paths with comes from
 `eslint`. The ladder beyond the reactive rung stays the neutral canon's job:
 `module-order` from the `@mote-js` stack keeps ordering everything the mote-js mode
-does not rank, so the two branches complement each other.
+does not rank, so the two branches complement each other. The layer also allows a
+thrown `Response` (`@typescript-eslint/only-throw-error`), because that is how a mote
+handler answers a redirect, a 401 and a 404 — the exception belongs to the framework
+contract, not to each host config. So does the component module's `export default
+{ props, … }`: the layer grants it to `mote/no-default-export` over its own script
+glob, so the two bans that used to ride in the same `no-restricted-syntax` entry — an
+inline `export const` and a top-level arrow — stay in force inside those very files.
 
 ```js
 import { createMoteJsEslintStack } from 'eslint-plugin-code-sort/mote-js';
@@ -91,7 +97,13 @@ import { createMoteJsEslintStack } from 'eslint-plugin-code-sort/mote-js';
 export default [...createMoteJsEslintStack()];
 ```
 
-Both globs are overridable through the `templateFiles` and `scriptFiles` options.
+Both globs come from one option: `include` names the folders the mote modules
+live in (`src` by default), and the layer builds `<scope>/**/*.html` for templates
+and `<scope>/**/*.client.ts` for component scripts. An extension is not the
+caller's choice — the framework reads a template only as `X.html` and derives
+`X.client.ts` and `X.server.ts` from that same base name — so passing a folder
+keeps the two halves of a module together. A workspace whose modules sit in
+`packages/*/src` passes `include: '.'` to open the whole repository.
 
 ## Development
 
@@ -100,15 +112,15 @@ repository.
 
 ```sh
 pnpm install
-pnpm build      # tsc declarations + rolldown bundle into build/
-pnpm pages      # GitHub Pages site into dist/ (index.md, CHANGELOG.md, _config.yml)
+pnpm build      # tsc declarations + rolldown bundle into dist/
+pnpm pages      # GitHub Pages site into site/ (index.md, CHANGELOG.md, _config.yml)
 pnpm lint       # conventions lint: ESLint, Markdown, Biome, typecheck
-pnpm test       # vitest over tests/**/*.test.ts
+pnpm test       # vitest over src/**/tests/**/*.test.ts
 pnpm typecheck  # tsc --noEmit
 pnpm renew      # dependencies to latest, tool pins in configs, GitHub Actions
 ```
 
-`eslint.config.js` imports the plugin from the built `./build/index.js`, so run
+`eslint.config.js` imports the plugin from the built `./dist/index.js`, so run
 `pnpm build` after changing `src/` and before `pnpm lint`. Details: **CONTRIBUTING.md**.
 
 ## Changelog

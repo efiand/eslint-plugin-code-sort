@@ -2,8 +2,8 @@ import { Linter } from 'eslint';
 import { parser } from 'typescript-eslint';
 import { describe, expect, it } from 'vitest';
 
-import { declarationSpacingRule } from '../src/rules/declaration-spacing.js';
-import { moduleOrderRule } from '../src/rules/module-order.js';
+import { declarationSpacingRule } from '../declaration-spacing.js';
+import { moduleOrderRule } from '../module-order.js';
 
 const ORDER_MESSAGE_IDS = new Set(['alphabet', 'dependency', 'partOrder', 'subOrder']);
 

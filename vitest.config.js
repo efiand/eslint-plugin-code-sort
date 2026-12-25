@@ -1,12 +1,6 @@
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { defineConfig } from 'vitest/config';
+// Корень, окружение и глоб тестов задаёт пресет `@mote-js/conventions/vitest`: тесты идут по исходникам,
+// а не по `dist`, поэтому сборка не становится предварительным условием проверки. От конфига нужна только
+// его собственная папка — по ней пресет считает `root`.
+import { createRecommendedVitestConfig } from '@mote-js/conventions/vitest';
 
-const repoRoot = path.dirname(fileURLToPath(import.meta.url));
-
-export default defineConfig({
-	root: repoRoot,
-	test: {
-		include: ['tests/**/*.test.ts'],
-	},
-});
+export default createRecommendedVitestConfig({ from: import.meta.url });

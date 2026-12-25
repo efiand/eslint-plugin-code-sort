@@ -22,43 +22,6 @@ const GROUP_DIRECTIVE = 4;
 const GROUP_EVENT = 5;
 const GROUP_VALUED = 1;
 
-function checkElementOrder(
-	context: Rule.RuleContext,
-	attributes: readonly MoteJsAttribute[],
-	isAlphabeticalSort: boolean,
-): boolean {
-	const [firstAttrInOrder] = attributes;
-	if (!firstAttrInOrder) {
-		return false;
-	}
-	let previous = firstAttrInOrder;
-	for (let index = 1; index < attributes.length; index += 1) {
-		const current = attributes[index];
-		if (!current) {
-			continue;
-		}
-		const previousTuple = getAttributeSortTuple(previous, isAlphabeticalSort);
-		const currentTuple = getAttributeSortTuple(current, isAlphabeticalSort);
-		if (compareSortTuple(currentTuple, previousTuple) < 0) {
-			context.report({
-				data: {
-					current: current.name,
-					previous: previous.name,
-				},
-				fix(fixer: Rule.RuleFixer) {
-					return fixAttributeOrder(context, attributes, isAlphabeticalSort, fixer);
-				},
-				messageId: 'moteJsExpectedOrder',
-				// MoteJsAttribute is a plain AST node of our own parser, not an ESTree one.
-				node: current as unknown as never,
-			});
-			return true;
-		}
-		previous = current;
-	}
-	return false;
-}
-
 function collectElements(nodes: readonly MoteJsChild[], elements: MoteJsElement[] = []): MoteJsElement[] {
 	for (const node of nodes) {
 		if (node.type !== 'MoteJsElement') {
@@ -100,7 +63,7 @@ function createMoteJsAttributesListener(context: Rule.RuleContext): Rule.RuleLis
 				if (element.attributes.length <= 1) {
 					continue;
 				}
-				checkElementOrder(context, element.attributes, isAlphabeticalSort);
+				isElementOrderBroken(context, element.attributes, isAlphabeticalSort);
 			}
 		},
 	};
@@ -112,7 +75,7 @@ function fixAttributeOrder(
 	attributes: readonly MoteJsAttribute[],
 	isAlphabeticalSort: boolean,
 	fixer: Rule.RuleFixer,
-): Rule.Fix | null {
+): null | Rule.Fix {
 	const firstAttr = attributes[0];
 	const lastAttr = attributes.at(-1);
 	if (!firstAttr || !lastAttr) {
@@ -173,6 +136,43 @@ function getAttributeSortTuple(attribute: MoteJsAttribute, isAlphabeticalSort: b
 		return [getAttributeGroup(attribute.name), attribute.name];
 	}
 	return [getAttributeGroup(attribute.name)];
+}
+
+function isElementOrderBroken(
+	context: Rule.RuleContext,
+	attributes: readonly MoteJsAttribute[],
+	isAlphabeticalSort: boolean,
+): boolean {
+	const [firstAttrInOrder] = attributes;
+	if (!firstAttrInOrder) {
+		return false;
+	}
+	let previous = firstAttrInOrder;
+	for (let index = 1; index < attributes.length; index += 1) {
+		const current = attributes[index];
+		if (!current) {
+			continue;
+		}
+		const previousTuple = getAttributeSortTuple(previous, isAlphabeticalSort);
+		const currentTuple = getAttributeSortTuple(current, isAlphabeticalSort);
+		if (compareSortTuple(currentTuple, previousTuple) < 0) {
+			context.report({
+				data: {
+					current: current.name,
+					previous: previous.name,
+				},
+				fix(fixer: Rule.RuleFixer) {
+					return fixAttributeOrder(context, attributes, isAlphabeticalSort, fixer);
+				},
+				messageId: 'moteJsExpectedOrder',
+				// MoteJsAttribute is a plain AST node of our own parser, not an ESTree one.
+				node: current as unknown as never,
+			});
+			return true;
+		}
+		previous = current;
+	}
+	return false;
 }
 
 /** The framework's `camelName` (2.5): `is-primary` and `isPrimary` address one prop. */

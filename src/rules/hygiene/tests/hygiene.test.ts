@@ -3,9 +3,9 @@ import { parseForESLint } from 'svelte-eslint-parser';
 import { parser as tsParser } from 'typescript-eslint';
 import { describe, expect, it } from 'vitest';
 
-import { buttonExplicitTypeRule } from '../src/rules/hygiene/button-explicit-type.js';
-import { domRefNullRule } from '../src/rules/hygiene/dom-ref-null.js';
-import { noIrregularWhitespaceTextRule } from '../src/rules/hygiene/no-irregular-whitespace-text.js';
+import { buttonExplicitTypeRule } from '../button-explicit-type.js';
+import { domRefNullRule } from '../dom-ref-null.js';
+import { noIrregularWhitespaceTextRule } from '../no-irregular-whitespace-text.js';
 
 import type { Rule } from 'eslint';
 

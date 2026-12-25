@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import { createSvelteEslintStack } from '../src/svelte-stack.js';
+import { createSvelteEslintStack } from '../svelte-stack.js';
 
 describe('createSvelteEslintStack', () => {
 	it('registers the svelte plugin but leaves code-sort to the recommended stack', () => {
 		const stack = createSvelteEslintStack({ isCI: true });
 		const hasSvelte = stack.some((entry) => entry.plugins && 'svelte' in entry.plugins);
 		expect(hasSvelte).toBe(true);
-		const registersCodeSort = stack.some((entry) => entry.plugins && 'code-sort' in entry.plugins);
-		expect(registersCodeSort).toBe(false);
+		const hasCodeSortPlugin = stack.some((entry) => entry.plugins && 'code-sort' in entry.plugins);
+		expect(hasCodeSortPlugin).toBe(false);
 		const hasSortAttributes = stack.some((entry) => entry.rules && 'svelte/sort-attributes' in entry.rules);
 		expect(hasSortAttributes).toBe(true);
 	});

@@ -24,6 +24,12 @@ jobs:
           cache: pnpm
           registry-url: https://registry.npmjs.org
       - run: pnpm install --frozen-lockfile
+      # Тот же гейт, что в CI: `setup-node` читает `.nvmrc` до install, так что расхождение с пином пакета
+      # значило бы публикацию, собранную на мажоре, который репозиторий уже не поддерживает.
+      - name: Assert the committed .nvmrc matches the shipped pin
+        run: |
+          pnpm exec conventions setup-nvmrc
+          git diff --exit-code -- .nvmrc
       # Отдельного `pnpm build` нет: его делает `prepublishOnly` внутри `npm publish`
       # (и он же страхует ручной publish с машины) — иначе артефакт собирался бы дважды.
       - name: Refuse publish while a dependency points at a local path

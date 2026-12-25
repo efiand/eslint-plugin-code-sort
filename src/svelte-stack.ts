@@ -8,14 +8,22 @@ import type { Linter } from 'eslint';
 type SvelteStackOptions = {
 	/** Globs of docs-related .svelte files, where filename-case and no-at-html-tags lose force. */
 	docsSvelteFiles?: string;
+	/**
+	 * Whether the config is evaluated for a gate rather than an editor. Omit it — the default below reads
+	 * `CI` and the npm/pnpm lifecycle name. It restates the detection of `createRecommendedEslintStack()`
+	 * because the dependency runs the other way: `@mote-js/conventions` builds on this plugin, so this
+	 * plugin cannot import the resolver back.
+	 * @default auto-detected
+	 */
 	isCI?: boolean;
 	/** Extra rules layered on top of the finished svelte layer. */
 	rules?: Record<string, Linter.RuleEntry>;
 };
 
-function resolveIsCI(value: boolean | undefined): boolean {
-	if (value !== undefined) {
-		return value;
+/** Gate-vs-editor detection: an explicit option wins, otherwise `CI` and the lifecycle name answer. */
+function isCiGate(isCI: boolean | undefined): boolean {
+	if (isCI !== undefined) {
+		return isCI;
 	}
 	return (
 		process.env.CI === 'true' ||
@@ -33,7 +41,7 @@ function resolveIsCI(value: boolean | undefined): boolean {
  * plugin redefinition.
  */
 export function createSvelteEslintStack(options: SvelteStackOptions = {}): Linter.Config[] {
-	const isCI = resolveIsCI(options.isCI);
+	const isCI = isCiGate(options.isCI);
 	const docsSvelteFiles = options.docsSvelteFiles ?? 'src/**/*.svelte';
 
 	return [

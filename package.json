@@ -1,19 +1,19 @@
 {
 	"dependencies": {
-		"@mote-js/eslint-plugin": "0.4.0",
-		"@mote-js/sort-core": "0.2.0"
+		"@mote-js/eslint-plugin": "0.5.0",
+		"@mote-js/sort-core": "0.2.1"
 	},
 	"description": "ESLint plugin with sorting and hygiene rules: plain TS module order, framework script order (Svelte, Vue, mote-js), Vue/mote-js template attribute ordering and svelte hygiene, built on @mote-js/sort-core and @mote-js/eslint-plugin.",
 	"devDependencies": {
 		"@biomejs/biome": "2.6.12",
 		"@eslint/js": "10.0.1",
 		"@eslint/markdown": "9.1.0",
-		"@mote-js/conventions": "0.4.1",
+		"@mote-js/conventions": "0.5.1",
 		"@types/estree": "1.0.11",
 		"@types/node": "26.6.12",
 		"@typescript-eslint/utils": "8.77.0",
 		"eslint": "10.17.0",
-		"eslint-plugin-jsdoc": "65.9.3",
+		"eslint-plugin-jsdoc": "65.10.0",
 		"eslint-plugin-perfectionist": "5.14.0",
 		"eslint-plugin-svelte": "3.24.1",
 		"eslint-plugin-unicorn": "81.0.2",
@@ -35,24 +35,24 @@
 	},
 	"exports": {
 		".": {
-			"default": "./build/index.js",
-			"types": "./build/index.d.ts"
+			"default": "./dist/index.js",
+			"types": "./dist/index.d.ts"
 		},
 		"./mote-js": {
-			"default": "./build/mote-js-stack.js",
-			"types": "./build/mote-js-stack.d.ts"
+			"default": "./dist/mote-js-stack.js",
+			"types": "./dist/mote-js-stack.d.ts"
 		},
 		"./package.json": "./package.json",
 		"./svelte": {
-			"default": "./build/svelte-stack.js",
-			"types": "./build/svelte-stack.d.ts"
+			"default": "./dist/svelte-stack.js",
+			"types": "./dist/svelte-stack.d.ts"
 		}
 	},
 	"files": [
 		"CHANGELOG.md",
 		"LICENSE",
 		"README.md",
-		"build"
+		"dist"
 	],
 	"homepage": "https://efiand.github.io/eslint-plugin-code-sort",
 	"license": "MIT",
@@ -87,16 +87,20 @@
 		"url": "https://github.com/efiand/eslint-plugin-code-sort"
 	},
 	"scripts": {
+		"agents": "conventions setup-agents",
 		"build": "node ./bin/build.js",
 		"lint": "conventions lint",
 		"lint:fix": "conventions lint --fix",
-		"pages": "node ./bin/build-pages.js",
-		"prepare": "husky",
+		"pages": "conventions build-pages",
+		"prepare": "conventions setup-agents && conventions setup-nvmrc && conventions setup-vscode && husky",
 		"prepublishOnly": "pnpm build",
 		"renew": "conventions renew --actions",
 		"test": "vitest run",
 		"typecheck": "tsc --noEmit -p tsconfig.json"
 	},
+	"site": {
+		"description": "ESLint sorting rules for plain TS/JS modules and framework code blocks"
+	},
 	"type": "module",
-	"version": "0.4.4"
+	"version": "0.5.0"
 }

@@ -3,9 +3,11 @@ name: CI
 # `@mote-js/sort-core` тянется из registry (диапазон версий в `dependencies`), поэтому
 # workflow самодостаточен: на чистом раннере `pnpm install` не требует соседнего checkout.
 # Шаг lint идёт после build: `eslint.config.js` подключает плагин из собранного
-# `./build/index.js`. `pnpm lint` — это `conventions lint`: ESLint, Markdownlint, Biome
-# и typecheck одним проходом, поэтому отдельного шага typecheck нет.
-# Шаги Pages идут только на push в `main`: `pnpm pages` собирает `dist/` (исходник
+# `./dist/index.js`. `pnpm lint` — это `conventions lint`: ESLint, Markdownlint, Biome
+# и typecheck одним проходом, и это же единственный гейт CI: отдельного шага typecheck нет
+# ни здесь, ни в mote-js, ни в posthtml-bem-linter. Порядок выработан в site-platform: форматтер
+# за мутирующими линтерами, `tsc` последним и только при чистом линте (fail-fast).
+# Шаги Pages идут только на push в `main`: `pnpm pages` собирает `site/` (исходник
 # Jekyll), билд-джоб кладёт `_site` в artifact, deploy-джоб публикует его в окружение
 # `github-pages`. Коммиты с `[no-deploy]` или `[WIP]` деплой пропускают.
 on:
@@ -26,6 +28,13 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # `.nvmrc` — проекция пина из `@mote-js/conventions`, которую накатывает `prepare`; шаг зовёт ту же
+      # команду и сверяет рабочее дерево с checkout. Diff — устаревший пин в коммите, по которому
+      # `setup-node` выше уже поставил Node: файл читается до install, где единственно доступен генератор.
+      - name: Assert the committed .nvmrc matches the shipped pin
+        run: |
+          pnpm exec conventions setup-nvmrc
+          git diff --exit-code -- .nvmrc
       - run: pnpm build
       - run: pnpm lint
       - run: pnpm test
@@ -40,7 +49,7 @@ jobs:
         uses: actions/jekyll-build-pages@v1
         with:
           destination: _site
-          source: dist
+          source: site
       - name: Upload Pages artifact
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5

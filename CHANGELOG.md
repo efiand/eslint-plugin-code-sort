@@ -3,6 +3,63 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versions follow [SemVer](https://semver.org/).
 
+## [0.5.0] - 2026-12-24
+
+### Breaking changes
+
+- `createMoteJsEslintStack()` takes a single `include` — one folder or a list of them, `src` by default — in
+  place of the `templateFiles` and `scriptFiles` globs, and derives `<scope>/**/*.html` together with
+  `<scope>/**/*.client.ts`. The framework recognises a template only as `X.html` and names its logic file
+  `X.client.ts` from the same base, so an extension was never the caller's decision: the two options could
+  only drift apart or point at markup no build would read. A host that passed the pair of `**/*.…` globs for
+  a workspace layout passes `include: '.'` now.
+
+### Added
+
+- `createMoteJsEslintStack()` allows a thrown `Response` — `@typescript-eslint/only-throw-error` with
+  `allow: ['Response']`. A mote handler answers a redirect, a 401 and a 404 by throwing the very object it would
+  have returned, so `strictTypeChecked`'s bare rule reads the framework's contract as a finding. SvelteKit
+  escapes the question by typing `redirect()` as `never`; mote-js cannot, because its `redirect()` does return
+  and `return redirect('/')` is valid code. The exception is stated once in the layer instead of being restated
+  in every host's `eslint.config.js`.
+
+### Changed
+
+- The build pipeline is no longer forked here: `bin/build.js` takes `buildPackage` from the `./rolldown` export
+  of `@mote-js/conventions`, and `bin/rolldown/build-package.mjs` — an older copy of it, missing the
+  `.tsbuildinfo` invalidation `tsc -b` needs once the output directory is wiped — is gone.
+- `pnpm pages` is `conventions build-pages`: the Jekyll front matter now lives in the `site` block of
+  `package.json`, and `bin/build-pages.js` goes with it. `pnpm build` therefore needs the installed
+  `@mote-js/conventions` plus its optional peers `rolldown` and `typescript`, all already in
+  `devDependencies`.
+- The bundle moves from `build/` to `dist/`, the folder every package of the family emits into, so the ignore
+  file keeps one line for it. The generated Pages source — no longer allowed to share that name — moves to
+  `site/`, which is what `conventions build-pages` writes and what the Pages job reads as its Jekyll source.
+  `exports` and `files` follow the rename; the import specifiers consumers use stay unchanged.
+- `@mote-js/eslint-plugin` is pinned at 0.5.0 — the release that bundles into `dist/`, teaches
+  `mote/forbidden-filename-patterns` to skip that path segment and adds `mote/no-default-export`, the rule the
+  mote-js layer below needs. A runtime dependency ships before its consumer, so the plugin reaches the registry
+  ahead of this version.
+- `@mote-js/sort-core` is pinned at 0.2.1 — the release that moves that package's output from `build/` to
+  `dist/`. The bare specifier this plugin imports stays the same, but the pin now names a version whose
+  published artifact is the one built from the tree it was released from.
+- The mote-js layer keeps the ban on `export default` as the rule `mote/no-default-export` and grants the
+  component module through `ignore: scriptFiles` instead of switching `no-restricted-syntax` off for
+  `**/*.client.ts`. That block used to mute the whole entry, so the two bans written above it — an inline
+  `export const` and a top-level arrow bound to a `const` — went quiet in exactly the files where a project
+  writes the most code, and every host that read a mote module had to take the same decision itself. Now the
+  layer states the one shape the framework declares legal, and the rest of the ban applies to the file around it.
+- The repository keeps one source tree: the suites move from a root `tests/` into `src/**/tests/`, each file
+  named after the module that sits beside its folder — a shape the pinned plugin now checks, not just admits.
+  `tsconfig.json` therefore includes `src/**/*.ts` alone, `tsconfig.build.json` excludes `src/**/tests/**` (the
+  stale `src/**/__tests__/**` exclusion goes with the rename), and `vitest.config.js` is a bare call to
+  `createRecommendedVitestConfig()`: the preset reads `**/tests/**/*.test.ts`, so the config no longer restates a
+  glob to keep the suite off `dist/`.
+- CI and publish assert the committed `.nvmrc` instead of trusting it: right after the install, a step reruns
+  `conventions setup-nvmrc` and fails on `git diff --exit-code -- .nvmrc`. The file stays tracked because
+  `setup-node` reads it before any install could generate it, so the step is what turns a pin raised upstream
+  into a red run rather than a build on a Node this release no longer supports.
+
 ## [0.4.4] - 2026-12-22
 
 ### Changed

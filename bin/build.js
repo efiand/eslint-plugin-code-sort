@@ -2,11 +2,10 @@
 
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildPackage } from '@mote-js/conventions/rolldown';
 
-import { buildPackage } from './rolldown/build-package.mjs';
-
-const packageRoot = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-
+// Список внешний — константа вершины файла: `packageRoot` ниже считается вызовом, а канон порядка
+// модулей ставит UPPER-константу перед такими фабриками.
 const EXTERNAL = [
 	'@mote-js/eslint-plugin',
 	'@mote-js/sort-core',
@@ -20,28 +19,30 @@ const EXTERNAL = [
 	'vue-eslint-parser',
 ];
 
+const packageRoot = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+
 try {
 	await buildPackage({
 		entry: path.join(packageRoot, 'src', 'index.ts'),
 		external: EXTERNAL,
-		outFile: path.join(packageRoot, 'build', 'index.js'),
+		outFile: path.join(packageRoot, 'dist', 'index.js'),
 		packageRoot,
 		tscProject: 'tsconfig.build.json',
 	});
 
 	await buildPackage({
-		cleanBuildDir: 'none',
+		cleanOutDir: 'none',
 		entry: path.join(packageRoot, 'src', 'svelte-stack.ts'),
 		external: EXTERNAL,
-		outFile: path.join(packageRoot, 'build', 'svelte-stack.js'),
+		outFile: path.join(packageRoot, 'dist', 'svelte-stack.js'),
 		packageRoot,
 	});
 
 	await buildPackage({
-		cleanBuildDir: 'none',
+		cleanOutDir: 'none',
 		entry: path.join(packageRoot, 'src', 'mote-js', 'mote-js-stack.ts'),
 		external: EXTERNAL,
-		outFile: path.join(packageRoot, 'build', 'mote-js-stack.js'),
+		outFile: path.join(packageRoot, 'dist', 'mote-js-stack.js'),
 		packageRoot,
 	});
 } catch (cause) {

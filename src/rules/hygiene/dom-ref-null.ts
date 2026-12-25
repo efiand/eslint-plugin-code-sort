@@ -75,7 +75,7 @@ function collectBindThisTargets(root: WalkableNode): Set<string> {
 		if (directive.key?.name?.name !== 'this') {
 			return;
 		}
-		const expression = directive.expression;
+		const { expression } = directive;
 		if (expression?.type === 'Identifier' && expression.name) {
 			targets.add(expression.name);
 		}
@@ -98,7 +98,7 @@ function collectRefDeclarators(root: WalkableNode, targets: Set<string>): Array<
 	return declarators;
 }
 
-function collectTypeKeywords(annotation: WalkableNode | undefined, keywords: Set<string>): void {
+function collectTypeKeywords(annotation: undefined | WalkableNode, keywords: Set<string>): void {
 	walkAst(annotation, (node) => {
 		if (node.type === 'TSNullKeyword' || node.type === 'TSUndefinedKeyword') {
 			keywords.add(node.type);
@@ -106,24 +106,27 @@ function collectTypeKeywords(annotation: WalkableNode | undefined, keywords: Set
 	});
 }
 
-function isNullStateInit(init: WalkableNode | undefined): boolean {
+function isNullStateInit(init: undefined | WalkableNode): boolean {
 	const call = init as unknown as CallExpressionLike | undefined;
-	if (call?.type !== 'CallExpression') {
+	if (call?.type !== 'CallExpression' || !isStateCallee(call.callee)) {
 		return false;
 	}
-	const callee = call.callee;
-	const isRawCall =
+	const [firstArg] = call.arguments ?? [];
+	return firstArg?.type === 'Literal' && firstArg.value === null;
+}
+
+/** Callee of the two calls a bound ref may carry: `$state` itself and `$state.raw`. */
+function isStateCallee(callee: CallExpressionLike['callee']): boolean {
+	if (callee?.type === 'Identifier') {
+		return callee.name === '$state';
+	}
+	return (
 		callee?.type === 'MemberExpression' &&
 		callee.object?.type === 'Identifier' &&
 		callee.object.name === '$state' &&
 		callee.property?.type === 'Identifier' &&
-		callee.property.name === 'raw';
-	const isStateCall = callee?.type === 'Identifier' && callee.name === '$state';
-	if (!isRawCall && !isStateCall) {
-		return false;
-	}
-	const firstArg = call.arguments?.[0];
-	return firstArg?.type === 'Literal' && firstArg.value === null;
+		callee.property.name === 'raw'
+	);
 }
 
 function walkAst(node: unknown, visit: (candidate: WalkableNode) => void): void {
